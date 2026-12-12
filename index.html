@@ -3,7 +3,7 @@
 <meta name="claude:search" content="Công cụ an lá số và luận giải Tử Vi Đẩu Số theo Tam Hợp phái, có Phi Tinh Tứ Hóa, đại hạn, lưu niên và cách cục. Nhập ngày giờ sinh để dựng bàn 12 cung truyền thống, bấm từng cung để xem sao, độ sáng, tam phương tứ chính và mũi tên phi hóa. Giống các phần mềm 紫微斗数排盘, chạy ngay trong trình duyệt, lưu lá số trên máy.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Serif+SC:wght@500;700&family=Noto+Serif+TC:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Serif+SC:wght@500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday-scholarly: a researcher's working chart, quiet and exact
    IDEA the printed 命盘 of a Chinese almanac: 12 bordered cells round a central seal panel, vermilion seal marks
@@ -12,11 +12,12 @@
    TYPE Noto Serif display + Be Vietnam Pro text + Noto Serif SC for Hán tự
    LAYOUT laptop: form row, then chart (left ~60%) + sticky reading panel; 720px: chart full then panel; phone: compact chart, panel, tabs */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#121019);--ink:light-dark(#1b1626,#ece8f3);--muted:light-dark(#625a70,#aaa3b8);
---plum:light-dark(#4a1f6b,#c9a7f0);--plum2:light-dark(#f5f0fa,#1b1625);--plum3:light-dark(#e7dcf2,#2a2138);
---seal:light-dark(#c4161c,#ff7070);--rule:light-dark(#d8cfe4,#3a3149);--card:light-dark(#ffffff,#17131f);
---loc:light-dark(#0f7a43,#55d98c);--quyen:light-dark(#b4540a,#fb9a4b);--khoa:light-dark(#1d5fd1,#86adff);--ky:light-dark(#c4161c,#ff7070);
---hz:"Noto Serif SC","Noto Serif TC","Songti SC",serif}
+--bg:light-dark(#f4efe3,#14110d);--ink:light-dark(#231f1d,#efe7d8);--muted:light-dark(#6b6157,#a99f90);
+--plum:light-dark(#8e2b22,#e9937a);--plum2:light-dark(#f1e6c8,#2a2318);--plum3:light-dark(#e8dcc0,#372c1f);
+--seal:light-dark(#b3261e,#ff7b66);--rule:light-dark(#d5cab4,#3c3428);--card:light-dark(#fdfaf2,#1c1813);
+--loc:light-dark(#2e7d32,#6fcf7a);--quyen:light-dark(#9a4f06,#f0a24f);--khoa:light-dark(#1565c0,#86b4ff);--ky:light-dark(#c62828,#ff7a6e);
+--cat:light-dark(#1f5c5b,#79c7c3);--tap:light-dark(#7a7068,#958b7e);
+--hz:"Noto Serif TC","Noto Serif SC","Songti TC","PMingLiU",serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -24,10 +25,10 @@
 body{background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip;margin:0}
 .band{padding-block:clamp(18px,2.6vw,36px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:1360px;margin:0 auto}
-h1{font:700 clamp(30px,3.6vw,44px)/1.05 "Noto Serif",serif;letter-spacing:-.02em;margin:0;color:var(--plum)}
+h1{font:700 clamp(28px,3.4vw,40px)/1.05 "Noto Serif",serif;letter-spacing:-.02em;margin:0;color:var(--ink)}
 h1 .hz{font-family:var(--hz);font-weight:700;color:var(--seal);margin-left:.3em;font-size:.72em}
 .sub{color:var(--muted);margin:.35em 0 0}
-h2{font:700 22px/1.2 "Noto Serif",serif;margin:0 0 .6em;color:var(--plum)}
+h2{font:700 21px/1.25 "Noto Serif",serif;margin:0 0 .6em;color:var(--ink)}
 h3{font:700 17px/1.3 "Noto Serif",serif;margin:1.1em 0 .4em}
 .hz{font-family:var(--hz)}
 .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
@@ -38,7 +39,7 @@ details.adv summary{cursor:pointer;color:var(--plum);font-weight:600;padding:4px
 .tabgrp+.tabgrp{margin-top:4px}
 .tabgrp>span{font-size:13px;color:var(--muted);min-width:6.5em}
 .clk{background:var(--plum2);border-left:3px solid var(--plum);padding:6px 10px;margin:6px 0;font-size:14px}
-form#f{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:flex-end;margin-top:16px;padding:14px;background:var(--plum2);border:1px solid var(--rule);border-radius:10px}
+form#f{display:flex;flex-wrap:wrap;gap:12px 14px;align-items:flex-end;padding:4px 16px 16px}
 .fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 .fld.row{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-size:14px;padding-bottom:10px}
 input,select,button{font:inherit;font-size:16px;color:var(--ink)}
@@ -60,10 +61,10 @@ button:hover{filter:brightness(1.08)}button:focus-visible,input:focus-visible,se
 .sub.author{margin-top:2px;color:var(--plum)}
 @media print{@page{size:A4;margin:10mm}body{background:#fff!important;color:#000!important}form#f,.trial p,#trialx,#prt,#tabs,.legend label,#msg,details.adv{display:none!important}.trial{border:0;padding:0;margin:0}.band{padding:0!important}.main{display:block!important}.chartbox{page-break-after:always}#panel{page-break-after:always;border:0;box-shadow:none;max-height:none!important;overflow:visible!important}#tabc details{display:block}#tabc details>*{display:block}button{display:none!important}a{color:inherit;text-decoration:none}}
 .btnlink{display:inline-flex;align-items:center;padding:8px 14px;border:1px solid var(--plum);border-radius:8px;color:var(--plum);text-decoration:none}
-.trial{background:var(--plum2);border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin-top:12px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.trial{border:1px dashed var(--rule);border-radius:10px;padding:8px 12px;margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px}
 .trial p{margin:0;flex:1;min-width:0}
 #chart .cell{overflow:hidden}
-#chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(158px,auto));border:2px solid var(--plum);background:var(--rule);gap:1px}
+#chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(150px,auto));border:1.5px solid var(--ink);background:var(--rule);gap:1px;box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--rule)}
 .cell{background:var(--card);padding:7px 8px 6px;display:flex;flex-direction:column;cursor:pointer;position:relative;outline:none}
 .cell:hover{background:var(--plum2)}
 .cell.sel{background:var(--plum2);box-shadow:inset 0 0 0 2px var(--plum)}
@@ -71,30 +72,31 @@ button:hover{filter:brightness(1.08)}button:focus-visible,input:focus-visible,se
 .cell:focus-visible{box-shadow:inset 0 0 0 2px var(--seal)}
 .maj{display:flex;flex-wrap:wrap;gap:2px 8px}
 .st{white-space:nowrap;font-size:14px}
-.st.M{font-weight:700;font-size:15.5px;color:var(--plum)}
-.st.cat{color:var(--ink);font-weight:600}.st.sat{color:var(--seal)}
+.st.M{font:700 16px/1.3 "Noto Serif",serif;color:var(--plum)}
+.st.cat{color:var(--cat);font-weight:600}.st.sat{color:var(--ink);font-weight:500}
 .st .b{font-size:11.5px;color:var(--muted);font-weight:500;margin-left:1px}
 .st .b2{font-style:italic;opacity:.75}
 .chip{display:inline-block;font-size:11.5px;font-weight:700;line-height:1;padding:2px 3px;border-radius:3px;color:#fff;margin-left:2px;vertical-align:1px}
 .chip.loc{background:var(--loc)}.chip.quyen{background:var(--quyen)}.chip.khoa{background:var(--khoa)}.chip.ky{background:var(--ky)}
 .chip.o{background:none;border:1px solid currentColor}.chip.o.loc{color:var(--loc)}.chip.o.quyen{color:var(--quyen)}.chip.o.khoa{color:var(--khoa)}.chip.o.ky{color:var(--ky)}
 .mins{display:flex;flex-wrap:wrap;gap:0 8px;margin-top:2px}
-.adjs{font-size:13px;color:var(--muted);line-height:1.35;margin-top:3px}
+.adjs{font-size:12.5px;color:var(--tap);line-height:1.35;margin-top:3px}
 .flow{font-size:12.5px;color:var(--quyen);line-height:1.35;margin-top:2px}
 .foot{margin-top:auto;padding-top:5px;display:flex;justify-content:space-between;align-items:flex-end;gap:4px;border-top:1px dashed var(--rule)}
-.pn{font:700 14.5px/1.15 "Noto Serif",serif}
+.pn{font:700 14.5px/1.15 "Noto Serif",serif;white-space:nowrap}
 .pn.menh{color:var(--seal)}
-.pc{font-size:12.5px;color:var(--muted);text-align:right;line-height:1.25}
+.pc{font-size:12px;color:var(--muted);text-align:right;line-height:1.25;flex:1 1 0;min-width:0}
+.foot>div:first-child{flex:0 1 auto}
 .tags{display:flex;gap:3px;flex-wrap:wrap;margin-top:2px}
 .tag{font-size:11.5px;font-weight:700;padding:1px 4px;border-radius:3px;background:var(--plum3);color:var(--plum)}
 .tag.seal{background:var(--seal);color:#fff}
-.center{grid-column:2/4;grid-row:2/4;background:var(--plum2);padding:14px 16px;display:flex;flex-direction:column;gap:6px;cursor:default}
-.center .nm{font:700 22px/1.15 "Noto Serif",serif;color:var(--plum)}
+.center{grid-column:2/4;grid-row:2/4;background:var(--card);padding:16px 18px;display:flex;flex-direction:column;gap:8px;cursor:default;background-image:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--plum2) 70%,transparent) 0,transparent 70%)}
+.center .nm{font:700 22px/1.15 "Noto Serif",serif;color:var(--ink)}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;font-size:14px}
 .kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:500}
 .stamp{width:54px;height:54px;border:2px solid var(--seal);color:var(--seal);font:700 15px/1.1 var(--hz);display:grid;place-items:center;text-align:center;border-radius:4px;transform:rotate(-4deg);flex:none}
 #ov{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
-.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:12px;padding:16px 18px;scroll-margin-top:8px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
 @media(max-width:1000px){.panel{position:static;max-height:none}}
 .panel .ph{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
 .muted{color:var(--muted)}
@@ -110,9 +112,9 @@ button:hover{filter:brightness(1.08)}button:focus-visible,input:focus-visible,se
 .fly{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:14px;align-items:center}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:10px}
 .legend i{display:inline-block;width:18px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:2px solid var(--plum);margin-bottom:18px}
-.tabs button{border:0;border-radius:7px 7px 0 0;background:none;color:var(--muted);padding:10px 14px}
-.tabs button[aria-selected=true]{background:var(--plum);color:var(--bg)}
+.tabs{display:flex;flex-direction:column;gap:6px;border-bottom:2px solid var(--ink);margin-bottom:18px;padding-bottom:6px}
+.tabs button{flex:none;border:0;border-radius:999px;background:none;color:var(--muted);padding:8px 14px;min-height:40px;white-space:nowrap}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
@@ -134,23 +136,63 @@ th{font-weight:600;color:var(--muted);font-size:13px}
 .savedlist{list-style:none;padding:0;margin:0}
 a{color:var(--khoa)}
 @media(max-width:640px){
- #chart{grid-template-rows:repeat(4,minmax(118px,auto))}
- .cell{padding:5px 4px}
- .adjs,.flow{display:none}
- .st{font-size:13px}.st.M{font-size:14px}
+ #chart{grid-template-rows:repeat(4,minmax(112px,auto));box-shadow:none}
+ .cell{padding:5px 4px 4px}
+ .st{font-size:12.5px}.st.M{font-size:14px;line-height:1.2}
  .st .b{display:none}
- .pc .cs{display:none}
- .center{padding:8px}.center .kv{font-size:13px}.center .stamp{display:none}
- .pn{font-size:13px}
+ .mins{gap:0 5px}
+ .pc .cs,.pc .dn{display:none}
+ .center{padding:8px;gap:4px}.center .nm{font-size:16px}.center .kv{font-size:12px;grid-template-columns:minmax(0,1fr);gap:0}.center .kv dt{display:none}.center .x{display:none}.center .stamp{display:none}
+ .st{white-space:normal}.chip{white-space:nowrap}
+ .pn{font-size:12.5px}.pc{font-size:11px}.pc .vcc{display:none}.foot{flex-wrap:wrap;gap:0 4px}.fx i{width:15px;height:15px;font-size:9.5px}
+ .tag{font-size:10.5px;padding:0 3px}
+ .chip{font-size:10.5px;padding:1px 2px}
+ .tabgrp{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.tabgrp>span{display:none}
+ .tbar .lbl{display:none}
 }
 @media(prefers-reduced-motion:no-preference){#ov line,#ov path{transition:opacity .2s}}
+.brand{display:flex;align-items:center;gap:14px}
+.brand .seal{width:52px;height:52px;flex:none;background:var(--seal);color:#fff;border-radius:6px;display:grid;place-items:center;font:700 20px/1 var(--hz);transform:rotate(-3deg);box-shadow:inset 0 0 0 3px var(--seal),inset 0 0 0 4.5px rgba(255,255,255,.75)}
+.fw{margin-top:14px;background:var(--card);border:1px solid var(--rule);border-radius:12px}
+.fw>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;font-weight:600}
+.fw>summary::-webkit-details-marker{display:none}
+.fw>summary .who{flex:1;min-width:0;font:600 16px/1.3 "Noto Serif",serif}
+.fw>summary .who small{font:400 13.5px "Be Vietnam Pro",sans-serif;color:var(--muted);margin-left:6px}
+.fw>summary .ed{border:1px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:14px}
+.fw[open]>summary .ed{display:none}
+.fw[open]>summary .who::before{content:"Lập lá số"}
+.fw[open]>summary .who span,.fw[open]>summary .who small{display:none}
+button.pri{background:var(--seal);border-color:var(--seal);color:#fff;padding-inline:20px}
+button{border-color:var(--ink);color:var(--ink)}
+.seg label:has(input:checked){background:var(--ink);color:var(--bg)}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px}
+.tbar .seg label{min-height:38px;padding:6px 12px}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:14px;cursor:pointer;min-height:38px}
+.sw input{width:18px;height:18px;accent-color:var(--seal)}
+.yr{display:inline-flex;align-items:center;gap:4px;margin-left:auto}
+.yr button{min-height:38px;min-width:38px;padding:4px 10px}
+.yr input{width:8.4em!important;min-height:38px!important;text-align:center}
+@media(max-width:640px){.yr{margin-left:0;width:100%}.yr input{flex:1;width:auto!important}}
+.fx{display:inline-flex;gap:2px;vertical-align:middle}
+.fx i{font-style:normal;font:700 10.5px/1 var(--hz);color:#fff;border-radius:50%;width:17px;height:17px;display:grid;place-items:center}
+body.notd .adjs,body.notd .flow{display:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lc{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:10px 12px;cursor:pointer;position:relative}
+.lc.sel{box-shadow:inset 0 0 0 2px var(--seal)}
+.lc .lh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px dashed var(--rule);padding-bottom:4px;margin-bottom:6px}
+.lc .lh b{font:700 16px "Noto Serif",serif}
+.lc .lh span{font-size:12.5px;color:var(--muted);text-align:right}
+.pnav{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.pnav button{min-height:36px;padding:4px 12px;font-size:14px}
+@media(min-width:1001px){.pnav .up{display:none}}
 </style>
 
 <header class="band"><div class="wrap">
  <div class="top">
-  <div><h1>Tử Vi Đẩu Số<span class="hz">紫微斗数</span></h1>
-  <p class="sub">An sao theo Tam Hợp phái, kèm Phi Tinh Tứ Hóa, đại hạn, lưu niên — sổ tay nghiên cứu cá nhân.</p><p class="sub author">Phần mềm được viết bởi <b>Dương Tam Trường Đạo Trưởng</b></p></div>
+  <div class="brand"><div class="seal" aria-hidden="true">紫微</div><div><h1>Tử Vi Đẩu Số<span class="hz">紫微斗數</span></h1>
+  <p class="sub">Tam Hợp phái · Phi Tinh Tứ Hóa · nguyên văn Toàn Thư</p><p class="sub author">Phần mềm được viết bởi <b>Dương Tam Trường Đạo Trưởng</b></p></div></div>
  </div>
+ <details class="fw" id="fw" open><summary><span class="who" id="fws"></span><span class="ed">Sửa thông tin</span></summary>
  <form id="f" autocomplete="off">
   <label class="fld">Họ tên<input type="text" id="name" maxlength="60"></label>
   <div class="fld">Giới tính<div class="seg"><label><input type="radio" name="g" value="男" checked>Nam</label><label><input type="radio" name="g" value="女">Nữ</label></div></div>
@@ -160,9 +202,7 @@ a{color:var(--khoa)}
   <label class="fld row" id="wleap" hidden><input type="checkbox" id="leap">Tháng nhuận</label>
   <label class="fld">Giờ sinh<input type="text" id="tm" inputmode="numeric" placeholder="giờ:phút" maxlength="5" autocomplete="off" style="width:5.5em"></label>
   <label class="fld">Nơi sinh (giờ đồng hồ)<select id="rg"><option value="S">Từ Quảng Trị trở vào (tự chỉnh giờ cũ)</option><option value="N">Miền Bắc / nước ngoài / giờ đã quy đổi</option></select></label>
-  <label class="fld">Xem vận hạn ngày<input type="text" id="hd" inputmode="numeric" placeholder="ngày/tháng/năm" maxlength="10" autocomplete="off" style="width:9.5em"></label>
   <button class="pri" type="submit">An lá số</button>
-  <button type="button" id="save">Lưu lá số</button>
   <details class="adv" id="adv"><summary>Tùy chọn chuyên sâu <span class="muted" id="advs"></span></summary><div class="advin">
   <label class="fld">Phái Tứ Hóa<select id="sch"></select></label>
   <label class="fld">Bảng miếu hãm<select id="br"><option value="iz">Phổ biến (đầy đủ 12 cung)</option><option value="tt">Toàn Thư nguyên bản</option></select></label>
@@ -174,15 +214,22 @@ a{color:var(--khoa)}
   <label class="fld row"><input type="checkbox" id="mbr">Hiện miếu hãm cả phụ tinh, tạp diệu (bảng 全書派 phần mềm TQ — quy ước, không phải cổ văn)</label>
   <label class="fld">Kinh độ nơi sinh (°Đ)<input type="number" id="lon" step="0.01" min="-180" max="180" list="lonl" style="width:8em" placeholder="vd 106.70"><datalist id="lonl"><option value="105.85">Hà Nội</option><option value="106.68">Hải Phòng</option><option value="107.59">Huế</option><option value="108.22">Đà Nẵng</option><option value="109.19">Nha Trang</option><option value="108.44">Đà Lạt</option><option value="106.70">TP. Hồ Chí Minh</option><option value="106.77">Dĩ An</option><option value="105.78">Cần Thơ</option><option value="105.15">Cà Mau</option><option value="121.5">Đài Bắc</option><option value="116.4">Bắc Kinh</option></datalist></label>
   </div></details>
- </form>
- <div class="trial" id="trial"><p><b>Bản dùng thử.</b> Nhập ngày giờ sinh rồi bấm <b>An lá số</b>; bấm vào từng cung để xem luận giải. Mọi dữ liệu chỉ lưu trên máy này. Thấy chỗ nào sai, vào tab <b>Góp ý dùng thử</b> để gửi lại.</p><button type="button" id="trialx">Đã hiểu</button><button type="button" id="prt" hidden>In lá số</button></div>
+ </form></details>
+ <div class="trial" id="trial"><p><b>Bản dùng thử.</b> Chạm vào một cung để xem luận giải. Dữ liệu chỉ lưu trên máy này. Thấy sai, vào tab <b>Góp ý dùng thử</b>.</p><button type="button" id="trialx">Đã hiểu</button><button type="button" id="prt" hidden>In lá số</button></div>
  <p id="msg" class="err" role="alert"></p>
 </div></header>
 
 <section class="band" style="padding-top:0"><div class="wrap main">
- <div class="chartbox"><div id="chart"></div><svg id="ov" aria-hidden="true"></svg>
-  <div class="legend"><span><i style="border-color:var(--plum);border-top-style:dashed"></i>Tam phương tứ chính</span><span><i style="border-color:var(--loc)"></i>Lộc</span><span><i style="border-color:var(--quyen)"></i>Quyền</span><span><i style="border-color:var(--khoa)"></i>Khoa</span><span><i style="border-color:var(--ky)"></i>Kỵ</span><label style="color:var(--ink)"><input type="checkbox" id="arw" checked> Hiện mũi tên phi hóa</label><span>Chip đặc <span class="hz">禄权科忌</span>: Tứ Hóa sinh năm · chip viền <b>Đ</b>/<b>L</b>: Tứ Hóa đại hạn / lưu niên · chữ nhỏ sau tên sao: M Miếu, V Vượng, Đ Đắc, L Lợi, B Bình, Bt Bất, H Hãm</span></div>
+ <div><div class="tbar">
+  <div class="seg" role="group" aria-label="Kiểu xem"><label><input type="radio" name="vw" value="g" checked>Lưới</label><label><input type="radio" name="vw" value="l">Danh sách</label></div>
+  <label class="sw"><input type="checkbox" id="td">Tạp diệu</label>
+  <label class="sw"><input type="checkbox" id="arw" checked>Mũi tên<span class="lbl">&nbsp;phi hóa</span></label>
+  <button type="button" id="save" style="min-height:38px;padding:4px 12px">Lưu lá số</button>
+  <div class="yr"><span class="lbl muted">Xem vận</span><button type="button" id="yp" aria-label="Năm trước">‹</button><input type="text" id="hd" inputmode="numeric" placeholder="ngày/tháng/năm" maxlength="10" autocomplete="off" aria-label="Ngày xem vận hạn"><button type="button" id="yn" aria-label="Năm sau">›</button><button type="button" id="yt">Nay</button></div>
  </div>
+ <div class="chartbox"><div id="chart"></div><div id="list" hidden></div><svg id="ov" aria-hidden="true"></svg>
+  <div class="legend"><span><i style="border-color:var(--plum);border-top-style:dashed"></i>Tam phương tứ chính</span><span><i style="border-color:var(--loc)"></i>Lộc</span><span><i style="border-color:var(--quyen)"></i>Quyền</span><span><i style="border-color:var(--khoa)"></i>Khoa</span><span><i style="border-color:var(--ky)"></i>Kỵ</span><span>Chip đặc <span class="hz">禄权科忌</span>: Tứ Hóa sinh năm · chip viền <b>Đ</b>/<b>L</b>: Tứ Hóa đại hạn / lưu niên · chữ nhỏ sau tên sao: M Miếu, V Vượng, Đ Đắc, L Lợi, B Bình, Bt Bất, H Hãm</span></div>
+ </div></div>
  <aside class="panel" id="panel" aria-live="polite"></aside>
 </div></section>
 
@@ -1155,8 +1202,9 @@ function chipM(m,o,pre){const k=MUT.indexOf(m);return `<span class="chip ${o?'o 
 function render(){
  const H=horo(),z=S.zh,v=S.vi;
  const dMut=H?H.z.decadal.mutagen:[],yMut=H?H.z.yearly.mutagen:[];
- const tp=sanfang(sel);
- let h='';
+ const tp=sanfang(sel),FL=flights(sel),HZM=['祿','權','科','忌'];
+ const fxOf=i=>{const a=FL.filter(f=>f.to===i);return a.length?`<span class="fx" title="Cung đang chọn phi hóa tới đây">${a.map(f=>`<i style="background:var(--${MC[f.k]})">${HZM[f.k]}</i>`).join('')}</span>`:''};
+ let h='',lh='';
  z.palaces.forEach((p,i)=>{
   const q=v.palaces[i],br=CHI.indexOf(p.earthlyBranch),[r,c]=POS[br];
   const st=(s,j,arr,cls)=>{const vn=q[arr][j];let x=`<span class="st ${cls}">${esc(vn.name)}`;if(s.brightness)x+=`<span class="b">${({'庙':'M','旺':'V','得':'Đ','利':'L','平':'B','不':'Bt','陷':'H'})[s.brightness]||''}</span>`;else if(s.br2)x+=`<span class="b b2" title="Bảng 全書派 phần mềm TQ">${({'庙':'M','旺':'V','得':'Đ','利':'L','平':'B','不':'Bt','陷':'H'})[s.br2]||''}</span>`;if(s.mutagen)x+=chipM(s.mutagen);
@@ -1168,28 +1216,31 @@ function render(){
   const tags=[];if(i===S.menh)tags.push('<span class="tag seal">Mệnh</span>');if(i===S.than)tags.push('<span class="tag">Thân</span>');
   if(H){if(H.z.decadal.index===i)tags.push('<span class="tag">Đại hạn</span>');if(H.z.yearly.index===i)tags.push('<span class="tag">Lưu niên</span>');if(H.z.age.index===i)tags.push('<span class="tag">Tiểu hạn</span>');if(S.o.cv==='vn'){const L=lnHan(H);if(L&&L.i===i)tags.push('<span class="tag">LN đại hạn</span>')}}
   const dn=H?`ĐH ${esc(V(H.z.decadal.palaceNames[i]))} · LN ${esc(V(H.z.yearly.palaceNames[i]))}`:'';
+  lh+=`<div class="lc${i===sel?' sel':''}" data-i="${i}" tabindex="0" role="button" style="order:${(S.menh-i+12)%12}"><div class="lh"><b${i===S.menh?' style="color:var(--seal)"':''}>${esc(q.name)}${p.isBodyPalace?' · Thân':''}</b><span><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span> · ${p.decadal.range[0]}–${p.decadal.range[1]} tuổi</span></div><div class="maj">${maj}</div><div class="mins">${mins}</div><div class="adjs">${esc(adj)}</div>${fl?`<div class="flow">${esc(fl)}</div>`:''}<div class="tags" style="margin-top:4px">${tags.join('')}${fxOf(i)}</div></div>`;
   h+=`<div class="cell${i===sel?' sel':tp.includes(i)?' tp':''}" style="grid-row:${r};grid-column:${c}" data-i="${i}" tabindex="0" role="button" aria-label="Cung ${esc(q.name)}">
    <div class="maj">${maj}</div><div class="mins">${mins}</div><div class="adjs">${esc(adj)}</div>${fl?`<div class="flow">${esc(fl)}</div>`:''}
-   <div class="foot"><div><div class="pn${i===S.menh?' menh':''}">${esc(q.name)}${p.isBodyPalace?' · Thân':''}</div><div class="tags">${tags.join('')}</div></div>
-   <div class="pc"><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span> ${esc(q.heavenlyStem)} ${esc(q.earthlyBranch)}<br>${p.decadal.range[0]}–${p.decadal.range[1]}<span class="cs"> · ${esc(q.changsheng12)}</span>${dn?`<br><span class="cs">${dn}</span>`:''}</div></div></div>`;
+   <div class="foot"><div><div class="pn${i===S.menh?' menh':''}">${esc(q.name)}${p.isBodyPalace?' · Thân':''}</div><div class="tags">${tags.join('')}${fxOf(i)}</div></div>
+   <div class="pc"><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span><span class="vcc"> ${esc(q.heavenlyStem)} ${esc(q.earthlyBranch)}</span><br><span style="white-space:nowrap">${p.decadal.range[0]}–${p.decadal.range[1]}</span><span class="cs"> · ${esc(q.changsheng12)}</span>${dn?`<br><span class="dn">${dn}</span>`:''}</div></div></div>`;
  });
  const o=S.o,L=S.lunar;
  h+=`<div class="center"><div style="display:flex;justify-content:space-between;gap:10px"><div><div class="nm">${esc(o.name||'Không tên')}</div><div class="muted">${(CAN.indexOf(z.chineseDate[0])%2?'Âm':'Dương')} ${o.g==='男'?'Nam':'Nữ'} · ${esc(v.fiveElementsClass)}</div></div><div class="stamp">命<br>${esc(z.earthlyBranchOfSoulPalace)}</div></div>
  <dl class="kv"><dt>Dương lịch</dt><dd>${S.solar.d}/${S.solar.m}/${S.solar.y} · ${esc(o.tm)}</dd>
  <dt>Âm lịch</dt><dd>${L.day}/${L.month}${L.leap?' (nhuận)':''}/${L.year} · lịch ${o.cal==='vn'?'Việt Nam':'Trung Hoa'}</dd>
- <dt>Can Chi</dt><dd>Năm ${S.cc.y} · Tháng ${S.cc.m} · Ngày ${S.cc.d} · Giờ ${S.cc.h}</dd>
+ <dt class="x">Can Chi</dt><dd class="x">Năm ${S.cc.y} · Tháng ${S.cc.m} · Ngày ${S.cc.d} · Giờ ${S.cc.h}</dd>
  ${o.cal==='cn'?`<dt>Bát tự</dt><dd class="hz">${esc(z.chineseDate)}</dd>`:''}
  <dt>Mệnh / Thân</dt><dd>Mệnh tại ${esc(v.earthlyBranchOfSoulPalace)}, Thân tại ${esc(v.earthlyBranchOfBodyPalace)}</dd>
- <dt>Phái</dt><dd>${esc(S.school.vi)}</dd>${S.clk?`<dt>Chỉnh giờ</dt><dd>${esc(S.clk)}</dd>`:''}
+ <dt class="x">Phái</dt><dd class="x">${esc(S.school.vi)}</dd>${S.clk?`<dt>Chỉnh giờ</dt><dd>${esc(S.clk)}</dd>`:''}
  <dt>Mệnh chủ</dt><dd>${esc(V(z.soul))} · Thân chủ ${esc(V(z.body))}</dd>
- ${H?`<dt>Vận ngày ${H.d.split('-').reverse().join('/')}</dt><dd>Tuổi mụ ${H.z.age.nominalAge} · Đại hạn <span class="hz">${H.z.decadal.heavenlyStem}${H.z.decadal.earthlyBranch}</span> · Lưu niên <span class="hz">${H.z.yearly.heavenlyStem}${H.z.yearly.earthlyBranch}</span></dd>`:''}</dl></div>`;
- $('#chart').innerHTML=h;
- $('#chart').querySelectorAll('.cell[data-i]').forEach(el=>{el.onclick=()=>{sel=+el.dataset.i;render()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel=+el.dataset.i;render()}}});
+ ${H?`<dt class="x">Vận ngày ${H.d.split('-').reverse().join('/')}</dt><dd class="x">Tuổi mụ ${H.z.age.nominalAge} · Đại hạn <span class="hz">${H.z.decadal.heavenlyStem}${H.z.decadal.earthlyBranch}</span> · Lưu niên <span class="hz">${H.z.yearly.heavenlyStem}${H.z.yearly.earthlyBranch}</span></dd>`:''}</dl></div>`;
+ $('#chart').innerHTML=h;$('#list').innerHTML=lh;
+ const LV=document.querySelector('input[name=vw]:checked').value==='l';$('#chart').hidden=LV;$('#list').hidden=!LV;
+ document.querySelectorAll('#chart .cell[data-i],#list .lc').forEach(el=>{const go=()=>{sel=+el.dataset.i;render();if(innerWidth<=1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+ fwSum();
  drawOv();renderPanel(H);renderTab(H);
 }
 function drawOv(){
  const svg=$('#ov'),box=$('#chart').getBoundingClientRect();if(!S)return;
- if(!$('#arw').checked){svg.innerHTML='';return}
+ if(!$('#arw').checked||$('#chart').hidden){svg.innerHTML='';return}
  const ctr=i=>{const el=$(`#chart .cell[data-i="${i}"]`);if(!el)return[0,0];const r=el.getBoundingClientRect();return[r.left-box.left+r.width/2,r.top-box.top+r.height/2]};
  const [x0,y0]=ctr(sel);let g='<defs>'+MC.map(k=>`<marker id="a${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')+'</defs>';
  sanfang(sel).slice(1).forEach(j=>{const[x,y]=ctr(j);g+=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="var(--plum)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".4"/>`});
@@ -1197,7 +1248,7 @@ function drawOv(){
   if(f.to===sel){g+=`<circle cx="${x0+off*2}" cy="${y0-34}" r="9" fill="none" stroke="var(--${MC[k]})" stroke-width="2.2"/>`;return;}
   const dx=x-x0,dy=y-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,sh=0.12;
   const sx=x0+nx*off,sy=y0+ny*off,ex=x-dx/L*36+nx*off,ey=y-dy/L*36+ny*off,cx=(sx+ex)/2+nx*L*sh,cy=(sy+ey)/2+ny*L*sh;
-  g+=`<path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="var(--${MC[k]})" stroke-width="2.4" marker-end="url(#a${MC[k]})" opacity=".9"/>`;});
+  g+=`<path d="M${sx} ${sy}Q${cx} ${cy} ${ex} ${ey}" fill="none" stroke="var(--${MC[k]})" stroke-width="1.8" marker-end="url(#a${MC[k]})" opacity=".6"/>`;});
  svg.innerHTML=g;
 }
 const S2T={'伤':'傷','虚':'虛','化':'化','役':'役','庆':'慶','机':'機','阳':'陽','阴':'陰','罗':'羅','杀':'殺','军':'軍','贪':'貪','门':'門','头':'頭','带':'帶','铃':'鈴','夹':'夾','贞':'貞','辅':'輔','钺':'鉞','禄':'祿','权':'權','马':'馬','垣':'垣','并':'並','隐':'隱','箭':'箭'};
@@ -1257,7 +1308,8 @@ function starBlock(s,vn,ctx,pn){
 }
 function renderPanel(H){
  const i=sel,p=S.zh.palaces[i],q=S.vi.palaces[i],kp=KB.palaces[p.name];
- let h=`<div class="ph"><h2 style="margin:0">Cung ${esc(q.name)}</h2><span class="hz muted">${p.name} · ${p.heavenlyStem}${p.earthlyBranch}</span></div><p class="muted" style="margin:.3em 0 .6em">${esc(kp.y)}</p>`;
+ const nx=d=>S.vi.palaces[(i+d+12)%12].name;
+ let h=`<div class="pnav"><button type="button" data-pn="1">‹ ${esc(nx(1))}</button><button type="button" data-pn="-1">${esc(nx(-1))} ›</button><button type="button" class="up" data-pn="0">↑ Về lá số</button></div>`+`<div class="ph"><h2 style="margin:0">Cung ${esc(q.name)}</h2><span class="hz muted">${p.name} · ${p.heavenlyStem}${p.earthlyBranch}</span></div><p class="muted" style="margin:.3em 0 .6em">${esc(kp.y)}</p>`;
  if(p.isBodyPalace)h+=`<p class="note">Thân cư cung này: từ trung niên trở đi, đời sống thiên về chuyện của cung ${esc(q.name)}.</p>`;
  if(!p.majorStars.length){const o=(i+6)%12;h+=`<p class="note">Vô chính diệu: mượn chính tinh cung đối diện (${esc(S.vi.palaces[o].name)}) để luận, lực giảm.</p>`;S.zh.palaces[o].majorStars.forEach((s,j)=>h+=starBlock(s,S.vi.palaces[o].majorStars[j].name,0,p.name));}
  h+=sysHtml(i);
@@ -1275,7 +1327,7 @@ function renderPanel(H){
  const inn=[];for(let j=0;j<12;j++)flights(j).forEach(f=>{if(f.to===i&&j!==i)inn.push(`${esc(S.vi.palaces[j].name)} ${chipM(MUT[f.k])}`)});
  h+=`<p style="margin-top:.6em"><span class="muted">Hóa nhập từ:</span> ${inn.join(' · ')||'không có'}</p>`;
  if(H){const ds=H.v.decadal.stars[i].concat(H.v.yearly.stars[i]).map(s=>s.name);h+=`<h3>Vận hạn đang xét</h3><p>Trong đại hạn hiện tại cung này đóng vai <b>${esc(V(H.z.decadal.palaceNames[i]))}</b>; trong lưu niên là <b>${esc(V(H.z.yearly.palaceNames[i]))}</b>; trong lưu nguyệt là <b>${esc(V(H.z.monthly.palaceNames[i]))}</b>.${ds.length?' Lưu diệu: '+esc(ds.join(', '))+'.':''}</p>`;}
- $('#panel').innerHTML=h;
+ $('#panel').innerHTML=h;$('#panel').querySelectorAll('[data-pn]').forEach(b=>b.onclick=()=>{const d=+b.dataset.pn;if(!d){$('.tbar').scrollIntoView({behavior:'smooth'});return}sel=(sel+d+12)%12;render()});
 }
 
 const GE=[
@@ -1648,6 +1700,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v29 (giao diện):</b> Đổi sang phong cách giấy tuyên, mực tàu, ấn son; dễ dùng trên điện thoại. Ô nhập thu gọn sau khi an lá số (bấm "Sửa thông tin" để mở lại). Thanh công cụ trên lá số: chuyển Lưới / Danh sách 12 cung, bật tắt tạp diệu và mũi tên phi hóa, nút ‹ › đổi năm xem vận. Cung được phi hóa tới có dấu 祿權科忌 nhỏ nên không cần mũi tên vẫn thấy. Chạm một cung trên điện thoại sẽ cuộn xuống phần luận giải, có nút sang cung kề và nút về lá số. Thẻ chức năng cuộn ngang trên điện thoại. Tham khảo cách trình bày của tuvi.vn, tuviglobal.com, tuvilyso.vn, 文墨天機 (qua bản tổng hợp nghiên cứu).</p>
   <p><b>Bản v28:</b> Tab Vận hạn tự đánh dấu câu Toàn Thư quyển 3 ứng với đại hạn, tiểu hạn, lưu niên đang xem. 88 câu được chuyển thành 142 luật máy kiểm (một số câu tách thành nhiều vế tốt/xấu theo can năm sinh); 7 câu nói chung chung không kiểm. Luật chia hai mức: "khớp đủ điều kiện" và "khớp phần kiểm được" (còn vế phần mềm chưa xét, có ghi chú). Đoạn trích của từng vế đã đối chiếu đúng chữ với nguyên văn (142/142). Thêm 3/8 cách định tạp cục (Phong vân tế hội, Lộc suy Mã khốn, Y cẩm hoàn hương) theo cách hiểu ghi rõ. Kiểm 300 lá số ngẫu nhiên: không lỗi, trung bình 9 câu được đánh dấu mỗi năm.</p>
   <p><b>Bản v27:</b> (1) Sửa lỗi lịch Việt Nam: trước đây khi tháng âm lịch Việt Nam có ngày 30 hoặc có tháng nhuận mà lịch Trung Hoa không có (vd 02/03/1965 = 30 tháng Giêng Ất Tỵ), phần mềm báo lỗi hoặc bỏ qua tháng nhuận; nay bộ an sao tính hẳn theo lịch Việt Nam, kể cả can chi ngày giờ (trước lệch 1 ngày ở khoảng 4% lá số). Kiểm 1.500 ngày ngẫu nhiên: 1.445 trùng hệt bản cũ, 54 chỉ đổi can chi ngày/giờ cho đúng ngày dương thật, 1 lá tháng nhuận nay áp đúng quy tắc nhuận. (2) Thêm tùy chọn an Khôi Việt 4 cách; cách "phần mềm TQ phổ biến" giải thích đúng 3/26 lá số mẫu năm Tân trước đây lệch. (3) Thêm tùy chọn hiện miếu hãm phụ tinh, tạp diệu theo bảng 全書派 (quy ước phần mềm, chỉ để hiển thị). (4) Thêm 13 cách còn thiếu trong 定富局/定貴局 và phú: Nhật Nguyệt chiếu bích, Kim xán quang huy, Ấm Ấn củng Thân, Nguyệt sinh thương hải, Lộc Mã bội Ấn, Nhật Nguyệt tịnh minh, Minh châu xuất hải, Nhật Nguyệt đồng lâm, Tử Phủ triều viên, Cự Cơ cư Mão, Minh Lộc ám Lộc, Khoa minh Lộc ám; Nhật xuất phù tang, Nguyệt lạc Hợi cung, Khoa Quyền Lộc củng gộp vào cách cùng nghĩa. Cách nào nguyên văn không ghi vị trí thì phần mô tả nói rõ là cách hiểu. 定雜局 (8 cách vận hạn) chưa đưa vào. Bảng Khôi Việt và miếu hãm phụ tinh lấy từ mã nguồn Renhuai123/ziwei-doushu (giấy phép MIT).</p>
   <p><b>Rà soát cách cục theo nguyên văn 定富局, 定貴局, 定貧賤局 (Toàn Thư quyển 1):</b> (1) "Quân thần khánh hội" theo sách gốc là Tử Vi cùng Tả Hữu <b>đồng thủ</b> Mệnh; trường hợp Tả Hữu chỉ chiếu từ tam phương hoặc kẹp, sách gọi là "Phụ Bật củng chủ" — công cụ đã tách hai cách. (2) "Mã đầu đới kiếm": sách ghi rõ 「不是居午格」 mà là Thiên Mã gặp Kình Dương; ở lá số gốc hai sao này không bao giờ đồng cung (Mã chỉ ở Dần Thân Tỵ Hợi, Kình không bao giờ ở đó) nên chỉ xét được ở vận hạn. (3) Kiểm bằng máy trên 12 thế an Tử Vi: "Kim dư phù giá" (Nhật Nguyệt kẹp Tử Vi) không thể xảy ra, đã bỏ khỏi bộ phát hiện; "Tài Ấm giáp Ấn" chép 武梁 và "Tài Ấn giáp Lộc" chép 梁相 cũng không thể an — Thiên Lương luôn đứng liền Thiên Tướng — nên đây là lỗi chép, công cụ dùng dị bản 祿梁 và nghĩa tên cách 武相. (4) Đã thêm điều kiện gốc: Cơ Nguyệt Đồng Lương phải Mệnh ở Dần/Thân; Hỏa Tham (貪火相逢) phải miếu vượng; Nhật Nguyệt giáp Mệnh phải không gặp Tuần/Triệt và bản cung có cát tinh. (5) Thêm 15 cách có định nghĩa nguyên văn (đánh dấu "nguyên văn Toàn Thư quyển 1"), gồm 7 hung cách của 定貧賤局. Các cách khác như Tử Phủ đồng cung, Cự Nhật, Tham Vũ là cách gọi phổ biến đời sau, không có định nghĩa riêng trong mục 定局.</p>
@@ -1717,12 +1770,17 @@ function bindSaved(){
 }
 
 const idKey=o=>[o.name,o.dt,o.sd,o.ld,o.lm,o.ly,o.tm,o.g].join('|');
+function fwSum(){if(!S)return;const o=S.o;$('#fws').innerHTML=`<span>${esc(o.name||'Không tên')}</span><small>${o.g==='男'?'Nam':'Nữ'} · ${S.solar.d}/${S.solar.m}/${S.solar.y} ${esc(o.tm||'')} · âm ${S.lunar.day}/${S.lunar.month}${S.lunar.leap?' nhuận':''}/${S.lunar.year}</small>`}
 function run(){
  $('#msg').textContent='';
  {const o=readForm();if(!S||idKey(o)!==idKey(S.o)){const m=loadSaved().find(x=>idKey(x)===idKey(o));EV=m&&m.events?m.events.slice():(S&&idKey(o)!==idKey(S.o)?[]:EV);}}
  try{S=build(readForm());sel=S.menh;render();}catch(e){$('#msg').textContent=e.message||'Không an được lá số với dữ liệu này.';}
 }
-$('#f').addEventListener('submit',e=>{e.preventDefault();run()});
+$('#f').addEventListener('submit',e=>{e.preventDefault();run();if(S&&!$('#msg').textContent){$('#fw').open=false;if(innerWidth<=1000)$('.tbar').scrollIntoView({behavior:'smooth'})}});
+const shY=d=>{const iso=vnToISO($('#hd').value)||today();const [a,b,c]=iso.split('-').map(Number);$('#hd').value=isoToVn(`${a+d}-${String(b).padStart(2,'0')}-${String(Math.min(c,28)).padStart(2,'0')}`);if(S)render()};
+$('#yp').onclick=()=>shY(-1);$('#yn').onclick=()=>shY(1);$('#yt').onclick=()=>{$('#hd').value=isoToVn(today());if(S)render()};
+document.querySelectorAll('input[name=vw]').forEach(r=>r.onchange=()=>{try{localStorage.setItem('tuvi.vw',r.value)}catch(e){}if(S)render()});
+$('#td').onchange=()=>{document.body.classList.toggle('notd',!$('#td').checked);try{localStorage.setItem('tuvi.td',$('#td').checked?'1':'0')}catch(e){}drawOv()};
 document.querySelectorAll('input[name=dt]').forEach(r=>r.onchange=syncDT);
 $('#hd').onchange=()=>{if(S)render()};
 $('#save').onclick=()=>{const o=readForm();const L=loadSaved();const i=L.findIndex(x=>x.name===o.name&&x.sd===o.sd&&x.tm===o.tm&&x.ld===o.ld);if(i>=0)L[i]=o;else L.push(o);
@@ -1733,7 +1791,8 @@ $('#hd').value=isoToVn(today());
 ['#sd','#hd'].forEach(q=>$(q).addEventListener('input',e=>{const el=e.target;if(e.inputType&&e.inputType.startsWith('delete'))return;if(/[.\-]/.test(el.value)){el.value=el.value.replace(/[.\-]/g,'/');return}{const sl=[...el.value].map((c,i)=>c==='/'?i:-1).filter(i=>i>=0);if(sl.some(i=>i!==2&&i!==5))return}let v=el.value.replace(/[^0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);el.value=v}));
 $('#tm').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;if(/[hH.]/.test(e.target.value)||(e.target.value.includes(':')&&e.target.value.indexOf(':')!==2))return;let v=e.target.value.replace(/[^0-9]/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+':'+v.slice(2);e.target.value=v});
 ['#sch','#br','#cal','#cv','#late','#tst','#mbr','#ky'].forEach(q=>$(q).addEventListener('change',advSum));
-try{$('#arw').checked=localStorage.getItem('tuvi.arw')!=='0';if(localStorage.getItem('tuvi.trial')==='1')$('#trial').hidden=true}catch(e){}
+try{const a=localStorage.getItem('tuvi.arw'),t=localStorage.getItem('tuvi.td'),w=localStorage.getItem('tuvi.vw');$('#arw').checked=a==null?innerWidth>700:a!=='0';$('#td').checked=t==null?innerWidth>700:t==='1';if(w==='l')document.querySelector('input[name=vw][value=l]').checked=true;}catch(e){$('#arw').checked=innerWidth>700;$('#td').checked=innerWidth>700}document.body.classList.toggle('notd',!$('#td').checked);
+try{if(localStorage.getItem('tuvi.trial')==='1')$('#trial').hidden=true}catch(e){}
 if(!window.claude){$('#prt').hidden=false;$('#prt').onclick=()=>window.print()}
 $('#trialx').onclick=()=>{$('#trial').hidden=true;try{localStorage.setItem('tuvi.trial','1')}catch(e){}};
 $('#arw').onchange=()=>{try{localStorage.setItem('tuvi.arw',$('#arw').checked?'1':'0')}catch(e){}drawOv()};
@@ -1825,7 +1884,7 @@ function fillNC(){
 }
 
 // ===== Góp ý dùng thử =====
-const VER='v28';
+const VER='v29';
 const GYT={an:'An sao sai (vị trí sao, cục, Mệnh, đại hạn)',luan:'Lời luận / cổ văn sai hoặc thiếu nguồn',ung:'Khó dùng, lỗi giao diện',de:'Đề xuất thêm'};
 const PILOT=['An lá số của chính mình (và người thân đã đồng ý) theo cả dương lịch và âm lịch; so với lá số giấy hoặc phần mềm đang quen dùng.','Thử một lá sinh giờ Tý (23h–1h), một lá sinh tháng nhuận, một lá sinh trước 1975 ở miền Nam.','Mở "Tùy chọn chuyên sâu", đổi phái Tứ Hóa và quy ước an sao; xem tab "Độ vững" để biết phần nào của lá số đổi theo lựa chọn.','Bấm từng cung, đọc phần luận và cổ văn; ghi lại câu nào thấy sai so với sách mình học.','Xem tab "Cách cục" và "Vận hạn" cho năm hiện tại và vài năm đã qua có biến cố.','Nhập ít nhất 5 sự kiện chắc chắn ở "Sổ nghiệm", xem kết quả kiểm chứng và "Định bàn 12 giờ".','Lưu lá số, tải lại trang, mở lại; thử "Xuất JSON" rồi "Nhập JSON".','Nếu được mời vào sổ chung: đọc thỏa thuận, đồng ý, góp một lá số bằng bí danh, rồi thử xóa.','Mỗi chỗ sai hoặc khó hiểu: gửi một góp ý ở dưới, đính kèm lá số đang xem nếu là lỗi an sao.'];
 function renderGY(){return `<h2>Góp ý dùng thử</h2>
