@@ -266,7 +266,7 @@ body.notd .c2 .t3,body.notd .c2 .fl{display:none}
   <div class="yr"><span class="lbl muted">Xem vận</span><button type="button" id="yp" aria-label="Năm trước">‹</button><input type="text" id="hd" inputmode="numeric" placeholder="ngày/tháng/năm" maxlength="10" autocomplete="off" aria-label="Ngày xem vận hạn"><button type="button" id="yn" aria-label="Năm sau">›</button><button type="button" id="yt">Nay</button></div>
  </div>
  <div class="chartbox"><div id="chart"></div><div id="list" hidden></div><svg id="ov" aria-hidden="true"></svg><div id="ovl" aria-hidden="true"></div>
-  <div class="legend"><span><i style="border-color:var(--plum);border-top-style:dashed"></i>Tam phương tứ chính</span><span><i style="border-color:var(--loc)"></i>Lộc</span><span><i style="border-color:var(--quyen)"></i>Quyền</span><span><i style="border-color:var(--khoa)"></i>Khoa</span><span><i style="border-color:var(--ky)"></i>Kỵ</span><span class="kh">Màu sao theo ngũ hành: <span class="k-kim">Kim</span><span class="k-moc">Mộc</span><span class="k-thuy">Thủy</span><span class="k-hoa">Hỏa</span><span class="k-tho">Thổ</span> · (M) Miếu (V) Vượng (Đ) Đắc (B) Bình (H) Hãm · L. = lưu niên · Tháng N = lưu nguyệt năm đang xem. Trên điện thoại có thể chụm hai ngón để phóng to lá số.</span></div>
+  <div class="legend"><span><i style="border-color:var(--ink)"></i>Tam hợp · <i style="border-color:var(--ink);border-top-style:dashed"></i>xung chiếu (kẻ trong thiên bàn)</span><span><i style="border-color:var(--loc)"></i>Lộc</span><span><i style="border-color:var(--quyen)"></i>Quyền</span><span><i style="border-color:var(--khoa)"></i>Khoa</span><span><i style="border-color:var(--ky)"></i>Kỵ</span><span class="kh">Màu sao theo ngũ hành: <span class="k-kim">Kim</span><span class="k-moc">Mộc</span><span class="k-thuy">Thủy</span><span class="k-hoa">Hỏa</span><span class="k-tho">Thổ</span> · (M) Miếu (V) Vượng (Đ) Đắc (B) Bình (H) Hãm · L. = lưu niên · Tháng N = lưu nguyệt năm đang xem. Trên điện thoại có thể chụm hai ngón để phóng to lá số.</span></div>
  </div></div>
  <aside class="panel" id="panel" aria-live="polite"></aside>
 </div></section>
@@ -1326,10 +1326,14 @@ function drawTT(){const ov=$('#ovl');if(!ov)return;ov.innerHTML='';if(!S||$('#ch
 function drawOv(){
  drawTT();
  const svg=$('#ov'),zf=parseFloat(getComputedStyle($('.chartbox')).getPropertyValue('--z'))||1,box0=$('#chart').getBoundingClientRect(),box={left:box0.left,top:box0.top};if(!S)return;
- if(!$('#arw').checked||$('#chart').hidden){svg.innerHTML='';return}
+ if($('#chart').hidden){svg.innerHTML='';return}
  const ctr=i=>{const el=$(`#chart .cell[data-i="${i}"]`);if(!el)return[0,0];const r=el.getBoundingClientRect();return[(r.left-box.left+r.width/2)/zf,(r.top-box.top+r.height/2)/zf]};
- const [x0,y0]=ctr(sel);let g='<defs>'+MC.map(k=>`<marker id="a${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')+'</defs>';
- sanfang(sel).slice(1).forEach(j=>{const[x,y]=ctr(j);g+=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="var(--plum)" stroke-width="1.5" stroke-dasharray="5 5" opacity=".4"/>`});
+ // Tam phương tứ chính: đường kẻ mảnh nằm trong khung thiên bàn, nối các điểm trên mép khung gần cung nhất (như lá số giấy)
+ const ce=$('#chart .center').getBoundingClientRect(),cx0=(ce.left-box.left)/zf,cy0=(ce.top-box.top)/zf,cx1=(ce.right-box.left)/zf,cy1=(ce.bottom-box.top)/zf;
+ const anc=i=>{const[x,y]=ctr(i);return[Math.min(cx1,Math.max(cx0,x)),Math.min(cy1,Math.max(cy0,y))]};
+ const tpl=()=>{const A=sanfang(sel).map(anc),[a,b,c,d]=A;return [[a,b],[a,c],[b,c],[a,d]].map(([p,q],k)=>`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="var(--ink)" stroke-width="${k===3?1:1.1}" ${k===3?'stroke-dasharray="4 4"':''} opacity=".55"/>`).join('')};
+ if(!$('#arw').checked){svg.innerHTML=tpl();return}
+ const [x0,y0]=ctr(sel);let g=tpl()+'<defs>'+MC.map(k=>`<marker id="a${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--${k})"/></marker>`).join('')+'</defs>';
  flights(sel).forEach((f,k)=>{if(f.to==null)return;const[x,y]=ctr(f.to);const off=(k-1.5)*7;
   if(f.to===sel){g+=`<circle cx="${x0+off*2}" cy="${y0-34}" r="9" fill="none" stroke="var(--${MC[k]})" stroke-width="2.2"/>`;return;}
   const dx=x-x0,dy=y-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,sh=0.12;
@@ -1878,11 +1882,11 @@ $('#hd').value=isoToVn(today());
 ['#sd','#hd'].forEach(q=>$(q).addEventListener('input',e=>{const el=e.target;if(e.inputType&&e.inputType.startsWith('delete'))return;if(/[.\-]/.test(el.value)){el.value=el.value.replace(/[.\-]/g,'/');return}{const sl=[...el.value].map((c,i)=>c==='/'?i:-1).filter(i=>i>=0);if(sl.some(i=>i!==2&&i!==5))return}let v=el.value.replace(/[^0-9]/g,'').slice(0,8);if(v.length>4)v=v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4);else if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);el.value=v}));
 $('#tm').addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;if(/[hH.]/.test(e.target.value)||(e.target.value.includes(':')&&e.target.value.indexOf(':')!==2))return;let v=e.target.value.replace(/[^0-9]/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+':'+v.slice(2);e.target.value=v});
 ['#sch','#br','#cal','#cv','#late','#tst','#mbr','#ky'].forEach(q=>$(q).addEventListener('change',advSum));
-try{const a=localStorage.getItem('tuvi.arw'),t=localStorage.getItem('tuvi.td'),w=localStorage.getItem('tuvi.vw');$('#arw').checked=a==null?innerWidth>700:a!=='0';$('#td').checked=t==null?innerWidth>700:t==='1';if(w==='l')document.querySelector('input[name=vw][value=l]').checked=true;}catch(e){$('#arw').checked=innerWidth>700;$('#td').checked=innerWidth>700}document.body.classList.toggle('notd',!$('#td').checked);
+try{const a=localStorage.getItem('tuvi.arw2'),t=localStorage.getItem('tuvi.td'),w=localStorage.getItem('tuvi.vw');$('#arw').checked=a==='1';$('#td').checked=t==null?innerWidth>700:t==='1';if(w==='l')document.querySelector('input[name=vw][value=l]').checked=true;}catch(e){$('#arw').checked=false;$('#td').checked=innerWidth>700}document.body.classList.toggle('notd',!$('#td').checked);
 try{if(localStorage.getItem('tuvi.trial')==='1')$('#trial').hidden=true}catch(e){}
 if(!window.claude){$('#prt').hidden=false;$('#prt').onclick=()=>window.print()}
 $('#trialx').onclick=()=>{$('#trial').hidden=true;try{localStorage.setItem('tuvi.trial','1')}catch(e){}};
-$('#arw').onchange=()=>{try{localStorage.setItem('tuvi.arw',$('#arw').checked?'1':'0')}catch(e){}drawOv()};
+$('#arw').onchange=()=>{try{localStorage.setItem('tuvi.arw2',$('#arw').checked?'1':'0')}catch(e){}drawOv()};
 writeForm({name:'Lá số mẫu',g:'男',dt:'solar',sd:'1990-05-17',tm:'11:30',cal:'vn',rg:'S',late:true,sch:'pb'});
 run();
 
