@@ -234,6 +234,479 @@ body.notd .c2 .t3,body.notd .c2 .fl{display:none}
 .legend .kh span{margin-right:8px}
 </style>
 
+<style id="pro-ui">
+/* === NÂNG CẤP GIAO DIỆN HIỆN ĐẠI & DỄ THAO TÁC (GIỮ NGUYÊN KHUNG LÁ SỐ CỔ ĐIỂN) === */
+:root {
+  --bg: light-dark(#f6f2ea, #12100e);
+  --ink: light-dark(#1f1c18, #f2ece1);
+  --muted: light-dark(#6c6358, #a3988a);
+  --plum: light-dark(#8c241b, #e88c73);
+  --plum2: light-dark(#f7efe2, #262019);
+  --plum3: light-dark(#efe2cc, #352b21);
+  --seal: light-dark(#bf2a20, #ff7a66);
+  --rule: light-dark(#e4dac8, #302922);
+  --card: light-dark(#ffffff, #1b1814);
+  --sh-sm: 0 1px 3px rgba(28, 22, 16, .06), 0 1px 2px rgba(28, 22, 16, .04);
+  --sh-md: 0 10px 28px -8px rgba(28, 22, 16, .10), 0 4px 10px -4px rgba(28, 22, 16, .05);
+  --radius: 14px;
+}
+
+body {
+  background: var(--bg);
+  background-image: radial-gradient(circle at 12% 0%, color-mix(in srgb, var(--plum3) 45%, transparent) 0, transparent 42%);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Header & Thương hiệu */
+header.band {
+  padding-bottom: 16px;
+}
+.top {
+  align-items: center;
+  gap: 14px 24px;
+}
+.brand {
+  gap: 16px;
+}
+.brand .seal {
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+  box-shadow: var(--sh-sm), inset 0 0 0 3px var(--seal), inset 0 0 0 4.5px rgba(255,255,255,.78);
+}
+h1 {
+  letter-spacing: -.025em;
+}
+.sub {
+  font-size: 14px;
+  margin-top: 4px;
+}
+.sub.author {
+  font-size: 13px;
+  opacity: .9;
+}
+
+/* Nút đổi Sáng/Tối */
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  min-height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: var(--sh-sm);
+  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.theme-btn:hover {
+  border-color: var(--plum);
+  background: var(--plum2);
+  filter: none;
+}
+
+/* Khung Form nhập liệu */
+.fw {
+  margin-top: 18px;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--sh-md);
+  overflow: hidden;
+}
+.fw > summary {
+  padding: 14px 20px;
+  background: color-mix(in srgb, var(--plum2) 45%, var(--card));
+  border-bottom: 1px solid transparent;
+  transition: background .15s ease;
+}
+.fw[open] > summary {
+  border-bottom-color: var(--rule);
+}
+.fw > summary:hover {
+  background: var(--plum2);
+}
+.fw > summary .ed {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  color: var(--plum);
+  font-weight: 600;
+  padding: 6px 14px;
+  box-shadow: var(--sh-sm);
+}
+
+/* Sắp xếp Form thành lưới gọn gàng, dễ điền */
+form#f {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px 16px;
+  align-items: end;
+  padding: 18px 20px 20px;
+}
+.fld {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  gap: 6px;
+}
+form#f input[type=text],
+form#f select {
+  width: 100% !important;
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-height: 44px;
+  font-size: 15px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+form#f input[type=number] {
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 9px 10px;
+  min-height: 44px;
+  font-size: 15px;
+}
+form#f input:focus,
+form#f select:focus {
+  background: var(--card);
+  border-color: var(--plum);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--seal) 16%, transparent);
+  outline: none;
+}
+
+/* Nhóm lịch âm */
+#wlunar .ld {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.35fr;
+  gap: 6px;
+}
+#wlunar .ld input {
+  width: 100% !important;
+  text-align: center;
+}
+
+/* Nút chọn Segmented (Nam/Nữ, Dương/Âm, Lưới/Danh sách) */
+.seg {
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg label {
+  flex: 1;
+  justify-content: center;
+  border-radius: 7px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-weight: 600;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.seg label:has(input:checked) {
+  background: var(--ink);
+  color: var(--card);
+  box-shadow: var(--sh-sm);
+}
+
+/* Nút bấm chính "An lá số" */
+button {
+  border-radius: 10px;
+  border: 1.5px solid var(--rule);
+  background: var(--card);
+  color: var(--ink);
+  transition: transform .12s ease, box-shadow .15s ease, background .15s ease, border-color .15s ease;
+}
+button:hover {
+  filter: none;
+  border-color: var(--plum);
+  background: var(--plum2);
+}
+button:active {
+  transform: translateY(1px);
+}
+button.pri {
+  background: linear-gradient(180deg, var(--seal), var(--plum));
+  border-color: transparent;
+  color: #fff;
+  min-height: 44px;
+  padding: 10px 22px;
+  font-size: 15.5px;
+  letter-spacing: .01em;
+  box-shadow: 0 4px 14px -3px color-mix(in srgb, var(--seal) 55%, transparent);
+}
+button.pri:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--seal) 90%, #fff), var(--seal));
+  box-shadow: 0 6px 18px -3px color-mix(in srgb, var(--seal) 65%, transparent);
+}
+
+/* Tùy chọn chuyên sâu */
+details.adv {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--rule);
+  padding-top: 12px;
+  margin-top: 2px;
+}
+details.adv summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  padding: 4px 0;
+}
+.advin {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  margin-top: 12px;
+  padding: 14px;
+  background: color-mix(in srgb, var(--bg) 65%, var(--card));
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+}
+.advin .fld.row {
+  padding-bottom: 6px;
+  font-weight: 500;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.advin .fld.row input[type=checkbox] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--seal);
+}
+
+/* Thanh thông báo bản dùng thử */
+.trial {
+  background: color-mix(in srgb, var(--plum2) 60%, var(--card));
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--seal);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 14px;
+  box-shadow: var(--sh-sm);
+}
+.trial button {
+  min-height: 36px;
+  padding: 5px 12px;
+  font-size: 13.5px;
+}
+
+/* Thanh công cụ phía trên lá số */
+.tbar {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  gap: 10px 14px;
+  box-shadow: var(--sh-sm);
+}
+.tbar .seg label {
+  min-height: 34px;
+  padding: 4px 12px;
+  font-size: 13.5px;
+}
+/* Công tắc gạt (Toggle Switch) cho Tạp diệu / Mũi tên phi hóa */
+.tbar .sw {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  user-select: none;
+}
+.tbar .sw input[type=checkbox] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 21px;
+  border-radius: 999px;
+  background: var(--rule);
+  position: relative;
+  cursor: pointer;
+  transition: background .2s ease;
+  margin: 0;
+  flex: none;
+}
+.tbar .sw input[type=checkbox]::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  left: 2.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.25);
+  transition: transform .2s ease;
+}
+.tbar .sw input[type=checkbox]:checked {
+  background: var(--seal);
+}
+.tbar .sw input[type=checkbox]:checked::after {
+  transform: translateX(15px);
+}
+
+#save {
+  border-color: var(--plum);
+  color: var(--plum);
+  font-size: 13.5px;
+  padding: 6px 14px !important;
+}
+.yr {
+  gap: 5px;
+}
+.yr input {
+  background: var(--bg);
+  border: 1.5px solid var(--rule);
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.yr button {
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+/* Giữ nguyên khung lá số cổ điển góc vuông sắc nét, chỉ đổ bóng nhẹ cho tách lớp */
+#chart {
+  /* Giữ màu đường kẻ ô và viền đôi như bản cổ điển */
+  --rule: light-dark(#d5cab4, #3c3428);
+  border-radius: 0;
+  box-shadow: 0 0 0 4px var(--card), 0 0 0 5px var(--rule), var(--sh-md);
+}
+#chart.vn {
+  box-shadow: var(--sh-md);
+}
+.cell {
+  transition: background .12s ease;
+}
+
+/* Danh sách cung (chế độ Danh sách) */
+.lc {
+  border-radius: 12px;
+  box-shadow: var(--sh-sm);
+  transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+}
+.lc:hover {
+  border-color: var(--plum);
+  box-shadow: var(--sh-md);
+  transform: translateY(-1px);
+}
+
+/* Chú thích dưới lá số */
+.legend {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-top: 12px;
+  gap: 6px 16px;
+  line-height: 1.5;
+  box-shadow: var(--sh-sm);
+}
+
+/* Khung luận giải bên phải */
+.panel {
+  border-radius: var(--radius);
+  border-top: 3px solid var(--seal);
+  padding: 18px 20px;
+  box-shadow: var(--sh-md);
+  scrollbar-width: thin;
+}
+.pnav button {
+  border-radius: 999px;
+  font-size: 13px;
+  padding: 4px 12px;
+}
+.cvq {
+  background: color-mix(in srgb, var(--plum2) 55%, var(--card));
+  border-left: 3px solid var(--seal);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+
+/* Hệ thống Tab bên dưới */
+.tabs {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--rule);
+  box-shadow: var(--sh-sm);
+  gap: 8px;
+}
+.tabgrp > span {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 11.5px;
+  letter-spacing: .04em;
+}
+.tabs button {
+  font-size: 13.5px;
+  padding: 7px 14px;
+  min-height: 36px;
+  transition: background .15s ease, color .15s ease;
+}
+.tabs button:hover {
+  background: var(--plum2);
+  color: var(--ink);
+}
+.tabs button[aria-selected=true] {
+  background: var(--ink);
+  color: var(--card);
+  box-shadow: var(--sh-sm);
+}
+
+/* Thẻ nội dung trong các Tab */
+#tabc {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: var(--sh-sm);
+}
+#tabc table tbody tr:hover {
+  background: color-mix(in srgb, var(--plum2) 45%, transparent);
+}
+.gc {
+  background: color-mix(in srgb, var(--bg) 45%, var(--card));
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+.cdbar button {
+  border-radius: 9px;
+}
+
+/* Tối ưu hiển thị điện thoại */
+@media (max-width: 640px) {
+  form#f {
+    grid-template-columns: 1fr;
+    padding: 14px 16px 16px;
+  }
+  .tbar {
+    padding: 10px 12px;
+  }
+  #tabc, .panel {
+    padding: 14px;
+  }
+}
+
+/* Giữ nguyên bản in sạch đẹp */
+@media print {
+  .theme-btn { display: none !important; }
+  .fw, .tbar, .panel, .tabs, #tabc, .legend, #chart, #chart.vn {
+    box-shadow: none !important;
+  }
+}
+</style>
+
 <header class="band"><div class="wrap">
  <div class="top">
   <div class="brand"><div class="seal" aria-hidden="true">紫微</div><div><h1>Tử Vi Đẩu Số<span class="hz">紫微斗數</span></h1>
@@ -1908,6 +2381,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v33:</b> Giao diện mới: ô nhập to và rõ hơn, công tắc gọn, nút chuyển Nền sáng/Nền tối ở góc trên (nhớ lựa chọn trên máy). Khung lá số giữ viền đôi và đường kẻ ô như cũ. Phần an sao và luận giải không đổi.</p>
   <p><b>Bản v32:</b> Thêm tab "Luận theo chủ đề" (mở đầu tiên khi an lá số): Tính cách, Tình cảm, Sự nghiệp, Tài lộc, Sức khỏe, Năm nay. Mỗi chủ đề đi theo thứ tự kết luận, mặt mạnh, chỗ cần giữ, gợi ý, vận hiện tại, căn cứ sao và nguyên văn sách; có chế độ Ngắn gọn và Chi tiết. Phần gợi ý do phần mềm suy ra theo quy tắc, ghi rõ không phải lời sách. Sửa ghi chú nguồn của một câu cổ văn Thất Sát.</p>
   <p><b>Bản v31:</b> Miếu hãm mặc định theo bảng sách Việt (nguồn: thư viện lasotuvi, giấy phép MIT; Thiên Phủ theo Thái Thứ Lang), đổi lại được trong "Tùy chọn chuyên sâu". Lưu nguyệt mặc định theo sách Việt: từ cung tiểu hạn đếm nghịch đến tháng sinh, rồi đếm thuận đến giờ sinh ra tháng Giêng. Đối chiếu lá số mẫu trên tuvivietnam.vn (nam, 08/08/2008 10:30, xem năm 2026): 14/14 chính tinh trùng miếu hãm, 12/12 cung trùng "Tháng N". Còn khác: Hỏa Tinh, Linh Tinh ở Mùi — sách (lasotuvi) ghi Hãm, tuvivietnam.vn ghi Đắc.</p>
   <p><b>Bản v30 (lá số kiểu Việt):</b> Ô cung trình bày theo thể thức lá số Việt Nam: dòng trên là can viết tắt + chi, tên cung, tuổi khởi đại hạn; giữa là chính tinh kèm miếu hãm; dưới chia hai cột (trái cát tinh, phải sát tinh), Tứ Hóa ghi thành dòng "Hoá Lộc/Quyền/Khoa/Kỵ", sao lưu niên ghi "L."; dòng cuối là chi, vòng Tràng Sinh, lưu nguyệt. Màu sao theo ngũ hành. Tuần, Triệt ghi trên ranh giới hai cung. Thiên bàn theo mẫu: họ tên, Âm Dương nam nữ, năm tháng ngày giờ dương/âm kèm can chi, năm xem, Mệnh nạp âm, Cục, Chủ Mệnh, Chủ Thân, Âm Dương thuận/nghịch lý, quan hệ Cục–Mệnh, Thân cư cung nào; nền là logo Việt Nam Đạo Giáo Gia Định Quán. Trên điện thoại lá số tự thu vừa màn hình, chụm hai ngón để phóng to.</p>
@@ -2096,7 +2570,7 @@ function fillNC(){
 }
 
 // ===== Góp ý dùng thử =====
-const VER='v32';
+const VER='v33';
 const GYT={an:'An sao sai (vị trí sao, cục, Mệnh, đại hạn)',luan:'Lời luận / cổ văn sai hoặc thiếu nguồn',ung:'Khó dùng, lỗi giao diện',de:'Đề xuất thêm'};
 const PILOT=['An lá số của chính mình (và người thân đã đồng ý) theo cả dương lịch và âm lịch; so với lá số giấy hoặc phần mềm đang quen dùng.','Thử một lá sinh giờ Tý (23h–1h), một lá sinh tháng nhuận, một lá sinh trước 1975 ở miền Nam.','Mở "Tùy chọn chuyên sâu", đổi phái Tứ Hóa và quy ước an sao; xem tab "Độ vững" để biết phần nào của lá số đổi theo lựa chọn.','Bấm từng cung, đọc phần luận và cổ văn; ghi lại câu nào thấy sai so với sách mình học.','Xem tab "Cách cục" và "Vận hạn" cho năm hiện tại và vài năm đã qua có biến cố.','Nhập ít nhất 5 sự kiện chắc chắn ở "Sổ nghiệm", xem kết quả kiểm chứng và "Định bàn 12 giờ".','Lưu lá số, tải lại trang, mở lại; thử "Xuất JSON" rồi "Nhập JSON".','Nếu được mời vào sổ chung: đọc thỏa thuận, đồng ý, góp một lá số bằng bí danh, rồi thử xóa.','Mỗi chỗ sai hoặc khó hiểu: gửi một góp ý ở dưới, đính kèm lá số đang xem nếu là lỗi an sao.'];
 function renderGY(){return `<h2>Góp ý dùng thử</h2>
@@ -2130,5 +2604,40 @@ function fillGY(){const st=$('#gystat');if(!st)return;const on=!!(GDB&&GUID);
  $('#gylist').querySelectorAll('[data-gyd]').forEach(b=>b.onclick=()=>{if(!on){const L=LOC.filter(z=>z.id!==b.dataset.gyd);try{localStorage.setItem('tuvi.fb',JSON.stringify(L))}catch(e){}fillGY();return}const L=GFB.filter(z=>z.id!==b.dataset.gyd);gWrite(()=>GDB.doc('fb/'+GUID).set({items:L,at:new Date().toISOString()}))})}
 window.__tv={get S(){return S},LH:LH_VN,ev:tt3Eval,tc:tapCuc,V,lnHan,GE,mk:o=>{S=build(o);return S.menh}};
 }
+</script>
+<script id="pro-ui-js">
+(function () {
+  // 1. Nút chuyển giao diện Sáng / Tối ở góc phải tiêu đề
+  const topBar = document.querySelector('.top');
+  if (topBar && !topBar.querySelector('.theme-btn')) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'theme-btn';
+    const root = document.documentElement;
+    try {
+      const saved = localStorage.getItem('tuvi.theme');
+      if (saved) root.dataset.theme = saved;
+    } catch (e) {}
+
+    const getIsDark = () =>
+      root.dataset.theme === 'dark' ||
+      (!root.dataset.theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+    const syncLabel = () => {
+      btn.textContent = getIsDark() ? '☀️ Nền sáng' : '🌙 Nền tối';
+      btn.setAttribute('aria-label', 'Chuyển đổi giao diện sáng tối');
+    };
+    syncLabel();
+
+    btn.addEventListener('click', () => {
+      const next = getIsDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try { localStorage.setItem('tuvi.theme', next); } catch (e) {}
+      syncLabel();
+    });
+    topBar.appendChild(btn);
+  }
+
+})();
 </script>
 </body></html>
