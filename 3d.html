@@ -273,6 +273,7 @@ canvas{display:block;width:100%;height:100%}
   <button type="button" class="dock-btn active" id="tog-meridian">✦ Vi Mạch</button>
   <button type="button" class="dock-btn" id="tog-wire">▦ Lưới 3D</button>
   <button type="button" class="dock-btn active" id="tog-tamphuong" title="Hiện đường nối Tam Hợp &amp; Xung Chiếu trên Thiên Bàn">△ Tam Phương</button>
+  <button type="button" class="dock-btn active" id="tog-nhihop" title="Hiện đường nối Nhị Hợp (Lục Hợp) trên Thiên Bàn">⇄ Nhị Hợp</button>
   <button type="button" class="dock-btn" id="tog-dragdisc" title="Kéo chuột trực tiếp trên đĩa Thiên Bàn để xoay như la bàn">↻ Xoay Đĩa</button>
   <div class="dock-sep"></div>
   <button type="button" class="dock-btn active" data-cam="full">Toàn thân</button>
@@ -371,6 +372,7 @@ const state = {
   showMeridians: true,
   showWireframe: false,
   showTamPhuong: true,
+  showNhiHop: true,
   dragDiscMode: false,
   hoveredChiIdx: -1,
   showChartRing: Boolean(syncedChart),
@@ -872,7 +874,7 @@ const dctx = discCanvas.getContext('2d');
 const discTex = new THREE.CanvasTexture(discCanvas);
 discTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
 
-function drawThienBanTexture(activeChiIdx, elem, showChart, hoveredChiIdx = -1, showTamPhuong = true) {
+function drawThienBanTexture(activeChiIdx, elem, showChart, hoveredChiIdx = -1, showTamPhuong = true, showNhiHop = true) {
   const S = 2048, cx = S / 2, cy = S / 2;
   dctx.clearRect(0, 0, S, S);
 
@@ -989,6 +991,31 @@ function drawThienBanTexture(activeChiIdx, elem, showChart, hoveredChiIdx = -1, 
       dctx.arc(pt[0], pt[1], idx === 0 ? 11 : 8, 0, Math.PI * 2);
       dctx.fill();
     });
+    dctx.restore();
+  }
+
+  // Nhị Hợp (Lục Hợp) luminous chord connecting active Chi with (13 - activeChiIdx) % 12
+  if (showNhiHop) {
+    const nhIdx = (13 - activeChiIdx) % 12;
+    const rNH = 665;
+    const aA = sectorAngle(activeChiIdx), aB = sectorAngle(nhIdx);
+    const x1 = cx + Math.cos(aA) * rNH, y1 = cy + Math.sin(aA) * rNH;
+    const x2 = cx + Math.cos(aB) * rNH, y2 = cy + Math.sin(aB) * rNH;
+    dctx.save();
+    dctx.strokeStyle = '#c084fcdd';
+    dctx.lineWidth = 5;
+    dctx.shadowColor = '#a855f7';
+    dctx.shadowBlur = 20;
+    dctx.setLineDash([10, 8]);
+    dctx.beginPath();
+    dctx.moveTo(x1, y1);
+    dctx.quadraticCurveTo((x1 + x2) * 0.5 * 0.72 + cx * 0.28, (y1 + y2) * 0.5 * 0.72 + cy * 0.28, x2, y2);
+    dctx.stroke();
+    dctx.setLineDash([]);
+    dctx.fillStyle = '#e9d5ff';
+    dctx.beginPath();
+    dctx.arc(x2, y2, 10, 0, Math.PI * 2);
+    dctx.fill();
     dctx.restore();
   }
 
@@ -1256,6 +1283,7 @@ const el = {
   togMeridian: document.getElementById('tog-meridian'),
   togWire: document.getElementById('tog-wire'),
   togTamPhuong: document.getElementById('tog-tamphuong'),
+  togNhiHop: document.getElementById('tog-nhihop'),
   togDragDisc: document.getElementById('tog-dragdisc'),
   discTip: document.getElementById('disc-tip'),
   dtT: document.getElementById('dt-t'),
@@ -1386,13 +1414,14 @@ function applyState() {
   el.togMeridian.classList.toggle('active', state.showMeridians);
   el.togWire.classList.toggle('active', state.showWireframe);
   el.togTamPhuong.classList.toggle('active', state.showTamPhuong);
+  el.togNhiHop.classList.toggle('active', state.showNhiHop);
   el.togDragDisc.classList.toggle('active', state.dragDiscMode);
   [...maleModel.userData.wireMeshes, ...femaleModel.userData.wireMeshes].forEach(w => {
     w.visible = state.showWireframe;
   });
 
   // Redraw Thiên Bàn disc texture
-  drawThienBanTexture(hg.chiIdx, elem, state.showChartRing, state.hoveredChiIdx, state.showTamPhuong);
+  drawThienBanTexture(hg.chiIdx, elem, state.showChartRing, state.hoveredChiIdx, state.showTamPhuong, state.showNhiHop);
 
   // Rotate disc smoothly so selected Địa Chi faces forward-ish (if not auto-spinning / manual dragging)
   if (!state.autoSpin && !isDraggingDisc) {
@@ -1412,7 +1441,13 @@ function applyState() {
         : `<span class="ph-star">Vô chính diệu</span>`;
       const minHtml = (pal.minorStars || []).slice(0, 6).map(s => `<span class="ph-star">${s.name}</span>`).join('');
       el.phStars.innerHTML = majHtml + minHtml;
-      el.phSub.textContent = `Đại hạn: ${pal.decadal || '—'} · Tràng sinh: ${pal.changsheng || '—'}`;
+      const npParts = [];
+      if (pal.thaiTueSao) npParts.push(`Thái Tuế: ${pal.thaiTueSao} (${pal.thaiTueGrp})`);
+      if (pal.nhiHopName) npParts.push(`Nhị hợp: ${pal.nhiHopName}`);
+      const ttList = [pal.hasTuan ? 'Tuần' : '', pal.hasTriet ? 'Triệt' : ''].filter(Boolean);
+      if (ttList.length) npParts.push(`Án ngữ: ${ttList.join(', ')}`);
+      if (pal.giap && pal.giap.length) npParts.push(`Giáp: ${pal.giap.slice(0, 3).join(', ')}`);
+      el.phSub.innerHTML = `Đại hạn: ${pal.decadal || '—'} · Tràng sinh: ${pal.changsheng || '—'}${npParts.length ? '<br>' + npParts.join(' · ') : ''}`;
     }
   } else {
     el.palaceHud.hidden = true;
@@ -1462,6 +1497,7 @@ el.btnSpin.onclick = () => {
 el.togMeridian.onclick = () => { state.showMeridians = !state.showMeridians; applyState(); };
 el.togWire.onclick = () => { state.showWireframe = !state.showWireframe; applyState(); };
 el.togTamPhuong.onclick = () => { state.showTamPhuong = !state.showTamPhuong; applyState(); };
+el.togNhiHop.onclick = () => { state.showNhiHop = !state.showNhiHop; applyState(); };
 el.togDragDisc.onclick = () => {
   state.dragDiscMode = !state.dragDiscMode;
   if (state.dragDiscMode && state.autoSpin) {
@@ -1562,7 +1598,7 @@ renderer.domElement.addEventListener('pointermove', (e) => {
   if (newHover !== state.hoveredChiIdx) {
     state.hoveredChiIdx = newHover;
     const hg = HOA_GIAP[state.hgIdx];
-    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, state.hoveredChiIdx, state.showTamPhuong);
+    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, state.hoveredChiIdx, state.showTamPhuong, state.showNhiHop);
   }
   updateDiscTooltip(newHover, e.clientX, e.clientY);
 });
@@ -1601,7 +1637,7 @@ renderer.domElement.addEventListener('pointerleave', () => {
   if (state.hoveredChiIdx !== -1) {
     state.hoveredChiIdx = -1;
     const hg = HOA_GIAP[state.hgIdx];
-    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, -1, state.showTamPhuong);
+    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, -1, state.showTamPhuong, state.showNhiHop);
   }
 });
 

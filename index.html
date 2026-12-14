@@ -1928,7 +1928,7 @@ function render(){
   const pals=new Array(12);
   z.palaces.forEach((p,i)=>{
    const q=v.palaces[i],ci=CHI.indexOf(p.earthlyBranch);
-   if(ci>=0)pals[ci]={chiIdx:ci,chiVi:q.earthlyBranch,canVi:q.heavenlyStem,name:q.name,isMenh:i===S.menh,isThan:i===S.than,decadal:p.decadal?`${p.decadal.range[0]}–${p.decadal.range[1]}`:'',changsheng:q.changsheng12||'',majorStars:p.majorStars.map((s,j)=>({name:q.majorStars[j].name,brightness:s.brightness?(BRV[s.brightness]||''):'',mutagen:s.mutagen?('Hóa '+HK[MUT.indexOf(s.mutagen)]):''})),minorStars:p.minorStars.map((s,j)=>({name:q.minorStars[j].name}))};
+   if(ci>=0){const tt=npThaiTue(i),nh=npNhiHop(i),gp=npGiap(i);pals[ci]={chiIdx:ci,chiVi:q.earthlyBranch,canVi:q.heavenlyStem,name:q.name,isMenh:i===S.menh,isThan:i===S.than,decadal:p.decadal?`${p.decadal.range[0]}–${p.decadal.range[1]}`:'',changsheng:q.changsheng12||'',thaiTueSao:tt.sao,thaiTueGrp:tt.grp.ten,nhiHopChi:brI(nh),nhiHopName:v.palaces[nh].name,hasTuan:npHasTuan(i),hasTriet:npHasTriet(i),giap:[...gp.cat.map(x=>x[0]),...gp.hung.map(x=>x[0])],majorStars:p.majorStars.map((s,j)=>({name:q.majorStars[j].name,brightness:s.brightness?(BRV[s.brightness]||''):'',mutagen:s.mutagen?('Hóa '+HK[MUT.indexOf(s.mutagen)]):''})),minorStars:p.minorStars.map((s,j)=>({name:q.minorStars[j].name}))};}
   });
   localStorage.setItem('tuvi.bridge3d',JSON.stringify({name:o.name||'',gender:o.g==='女'?'nu':'nam',lunarYear:L.year,solarYear:S.solar.y,canChiYear:S.cc.y,napAm:CM.na,cuc:v.fiveElementsClass,palaces:pals}));
  }catch(e){}
@@ -2455,6 +2455,75 @@ function npSixAxes(){
   ${tags.length?`<div style="font-size:13px;margin-top:4px"><b>Điểm nhấn trên trục:</b> ${esc(tags.join(' · '))}.</div>`:''}</div>`;
  }).join('');
 }
+function npGenderAnalysis(){
+ const z=S.zh,v=S.vi,M=S.menh,T=S.than,isNu=S.o.g==='女';
+ const raw=z.palaces.map((_,k)=>score(k)),avg=raw.reduce((a,b)=>a+b,0)/12;
+ const lvl=i=>{const d=raw[i]-avg;return d>0.8?['khá vững','cat']:d<-0.8?['nhiều áp lực','hung']:['trung bình','trung']};
+ const mSrc=z.palaces[M].majorStars.length?M:(M+6)%12;
+ const mNames=z.palaces[mSrc].majorStars.map(s=>s.name);
+ if(isNu){
+  const iPhu=pN('夫妻'),iTu=pN('子女'),iPhuc=pN('福德');
+  const notes=[];
+  const nhu=['太阴','天府','天相','天同','天梁','天机'].filter(n=>mNames.includes(n));
+  const cuong=['武曲','七杀','破军','贪狼','巨门','太阳','廉贞'].filter(n=>mNames.includes(n));
+  if(nhu.length)notes.push(`<b>Khí chất chính tinh (${nhu.map(V).join(', ')}):</b> Nhóm sao ôn hòa, chu đáo hoặc giỏi thu vén theo truyền thống Nữ mệnh Nam phái; nếu miếu vượng và ít sát tinh thì gia đạo êm ấm.`);
+  if(cuong.length)notes.push(`<b>Khí chất nữ cường (${cuong.map(V).join(', ')}):</b> Cổ thư coi nhóm sao cương/động là "đoạt phu quyền" hoặc hình khắc nếu kết hôn sớm; trong bối cảnh hiện đại đây là mẫu phụ nữ độc lập, tự chủ sự nghiệp — nên kết hôn muộn hoặc chọn bạn đời biết tôn trọng không gian riêng.`);
+  const sfM=sanfang(M);
+  if(hasIn(sfM,'天府')&&hasIn(sfM,'天相')&&![...SAT4,'地空','地劫'].some(n=>has(M,n)))notes.push('<b>Cách Vượng Phu Ích Tử (Phủ Tướng triều viên):</b> Cổ thư Nữ mệnh rất chuộng Phủ Tướng không bị sát phá — chủ hậu thuẫn gia đình tốt.');
+  if(hasA(M,'寡宿')||hasA(iPhu,'寡宿')||hasA(iPhuc,'寡宿'))notes.push('<b>Quả Tú ở trục Mệnh – Phu – Phúc:</b> Dễ có cảm giác ít người thật sự hiểu mình ("Nữ phạ Quả Tú"); cần chia sẻ thẳng thắn thay vì giữ trong lòng.');
+  if((hasA(M,'红鸾')||hasA(M,'咸池')||hasA(iPhu,'红鸾')||hasA(iPhu,'咸池'))&&(has(M,'地空')||has(M,'地劫')||has(iPhu,'地空')||has(iPhu,'地劫')))notes.push('<b>Đào Hồng gặp Không Kiếp ở Mệnh/Phu:</b> Duyên tình dễ đến bất ngờ nhưng nhiều thử thách; chậm rãi chọn lựa sẽ bền hơn.');
+  const pillars=[['Phu Thê',iPhu,'Hôn nhân & bạn đời'],['Phúc Đức',iPhuc,'Tâm thái & phước phần (cổ thư coi là gốc Nữ mệnh)'],['Tử Nữ',iTu,'Con cái & hậu vận gia đình']].map(([lb,idx,sub])=>{
+   const [t,k]=lvl(idx);
+   return `<li><b>${lb}</b> (${esc(v.palaces[idx].earthlyBranch)} · ${esc(v.palaces[idx].majorStars.map(s=>s.name).join(', ')||'VCD')}): <b style="color:var(${k==='cat'?'--loc':k==='hung'?'--seal':'--plum'})">${t}</b> — <span class="muted">${sub}</span></li>`;
+  }).join('');
+  return `<div class="cols"><div class="gc"><div class="k">Luận Nữ Mệnh (Toàn Thư · Nam Phái Việt Nam)</div><ul class="cdl">${notes.map(x=>`<li>${x}</li>`).join('')||'<li>Chính tinh Mệnh trung tính, luận kỹ thêm trục Phu Thê và Phúc Đức.</li>'}</ul><p class="muted" style="font-size:12.5px;margin:.4em 0 0">Lưu ý: Cổ thư Nữ mệnh viết trong bối cảnh xã hội phong kiến nên hay e ngại phụ nữ cá tính mạnh; ngày nay cần đọc theo hướng phát huy sự độc lập và cân bằng gia đình.</p></div>
+  <div class="gc"><div class="k">3 cung trụ của Nữ Mệnh (Phu – Phúc – Tử)</div><ul class="cdl">${pillars}</ul><p style="margin:.45em 0 0"><b>Cung Thân (${esc(v.palaces[T].name)}):</b> ${['夫妻','福德','田宅','子女'].includes(z.palaces[T].name)?'Thân cư cung thiên về gia đình/nội tâm: hậu vận gắn chặt với mái ấm và đời sống tinh thần.':'Thân cư cung hướng ngoại/sự nghiệp: trung niên vẫn năng động, coi trọng giá trị tự thân và công việc.'}</p></div></div>`;
+ }else{
+  const iQuan=pN('官禄'),iTai=pN('财帛'),iDi=pN('迁移'),iDien=pN('田宅');
+  const notes=[];
+  const sfM=sanfang(M);
+  const coLoc=hasIn(sfM,'禄存')||sfM.includes(mutAt('禄')),coMa=hasIn(sfM,'天马'),coPhu=['左辅','右弼','天魁','天钺'].filter(n=>hasIn(sfM,n)).length;
+  if(coLoc&&coMa)notes.push('<b>Lộc Mã hội Mệnh–Tài–Quan:</b> Đắc cách Nam mệnh cầu tài phương xa, càng năng động dịch chuyển càng mở rộng sự nghiệp.');
+  else if(coLoc)notes.push('<b>Tam hợp Mệnh–Tài–Quan có Lộc:</b> Có nền tảng thu nhập và cơ hội kinh tế rõ ràng.');
+  if(coPhu>=2)notes.push(`<b>Đắc ${coPhu} phụ tá (Tả Hữu / Khôi Việt):</b> Dễ có đồng đội, quý nhân nâng đỡ khi làm việc lớn hoặc nắm vai trò quản lý.`);
+  else if(!coPhu)notes.push('<b>Tam hợp thiếu Tả Hữu, Khôi Việt:</b> Xu hướng tự lực cánh sinh, làm chuyên môn sâu hoặc tự gánh vác nhiều hơn là dựa vào trợ lực.');
+  if(hasA(M,'孤辰')||hasA(iQuan,'孤辰'))notes.push('<b>Cô Thần ở Mệnh/Quan:</b> Tính độc lập cao, khó chia sẻ hết tâm tư ("Nam phạ Cô Thần"); hợp vai trò chuyên gia hoặc người quyết định độc lập.');
+  const pillars=[['Quan Lộc',iQuan,'Sự nghiệp & danh vị'],['Tài Bạch',iTai,'Năng lực kiếm tiền & xoay vốn'],['Thiên Di',iDi,'Môi trường bên ngoài & đất dụng võ'],['Điền Trạch',iDien,'Khả năng giữ của & tích sản']].map(([lb,idx,sub])=>{
+   const [t,k]=lvl(idx);
+   return `<li><b>${lb}</b> (${esc(v.palaces[idx].earthlyBranch)} · ${esc(v.palaces[idx].majorStars.map(s=>s.name).join(', ')||'VCD')}): <b style="color:var(${k==='cat'?'--loc':k==='hung'?'--seal':'--plum'})">${t}</b> — <span class="muted">${sub}</span></li>`;
+  }).join('');
+  return `<div class="cols"><div class="gc"><div class="k">Luận Nam Mệnh (Nam Phái · Sự nghiệp &amp; Tự lập)</div><ul class="cdl">${notes.map(x=>`<li>${x}</li>`).join('')||'<li>Cấu trúc Mệnh–Tài–Quan cân bằng, tiến bước vững theo từng đại hạn.</li>'}</ul></div>
+  <div class="gc"><div class="k">4 cung trụ của Nam Mệnh (Quan – Tài – Di – Điền)</div><ul class="cdl">${pillars}</ul></div></div>`;
+ }
+}
+function npTenYears(H){
+ if(!H)return '<p class="note">Chưa có ngày xem vận hợp lệ để lập bảng 10 năm đại hạn.</p>';
+ const z=S.zh,v=S.vi,D=H.z.decadal,di=D.index,rg=z.palaces[di].decadal.range;
+ const curY=Number(H.d.split('-')[0]),at=n=>S.starAt[n];
+ const dKy=D.mutagen[3],dLoc=D.mutagen[0];
+ let rows='';
+ for(let age=rg[0];age<=rg[1];age++){
+  const yr=S.lunar.year+age-1;
+  let hz;try{hz={d:`${yr}-06-15`,z:z.horoscope(`${yr}-06-15`),v:v.horoscope(`${yr}-06-15`)}}catch(e){continue}
+  const Y=hz.z.yearly,yi=Y.index,ti=hz.z.age.index,ln=lnHan(hz);
+  const sigs=npYearlySignals(hz);
+  const tags=[];
+  let pts=0;
+  if(Y.mutagen[0]===dLoc||(at(Y.mutagen[0])!=null&&at(Y.mutagen[0])===at(dLoc))){tags.push('<span class="tag" style="background:color-mix(in srgb,var(--loc) 22%,transparent);color:var(--loc)">Song Lộc</span>');pts+=2}
+  if(Y.mutagen[3]===dKy||(at(Y.mutagen[3])!=null&&at(Y.mutagen[3])===at(dKy))){tags.push('<span class="tag seal">Điệp Kỵ</span>');pts-=2}
+  else if(at(Y.mutagen[3])!=null&&((at(Y.mutagen[3])+6)%12===yi||at(Y.mutagen[3])===yi)){tags.push('<span class="tag seal">Kỵ phạm Mệnh LN</span>');pts-=1}
+  sigs.forEach(([k,t])=>{
+   const short=t.replace(/^\[Nam phái\]\s*/,'').split(':')[0].split(' (')[0].slice(0,32);
+   tags.push(`<span class="tag"${k==='cat'?' style="background:color-mix(in srgb,var(--loc) 20%,transparent);color:var(--loc)"':k==='hung'?' style="background:color-mix(in srgb,var(--seal) 20%,transparent);color:var(--seal)"':''}>${esc(short)}</span>`);
+   pts+=(k==='cat'?1:k==='hung'?-1:0);
+  });
+  const tone=pts>=1?['Thuận','--loc']:pts<=-1?['Lưu tâm','--seal']:['Bình','--plum'];
+  const isCur=yr===curY;
+  rows+=`<tr${isCur?' style="background:var(--plum2)"':''}><td><button type="button" class="cdlink" data-jump-yr="${yr}" title="Bấm để chuyển lá số sang năm ${yr}"><b>${yr}</b></button>${isCur?' ◀':''}<br><span class="muted" style="font-size:12px">${esc(hz.v.yearly.heavenlyStem)} ${esc(hz.v.yearly.earthlyBranch)} · ${age}t</span></td><td><b>${esc(v.palaces[yi].name)}</b></td><td>${esc(v.palaces[ti].name)}</td><td>${ln?esc(v.palaces[ln.i].name):'—'}</td><td><b style="color:var(${tone[1]})">${tone[0]}</b></td><td>${tags.join(' ')||'<span class="muted">Ổn định</span>'}</td></tr>`;
+ }
+ return `<div class="scroll"><table><thead><tr><th>Năm / Tuổi</th><th>Lưu Niên</th><th>Tiểu Hạn</th><th>LN Đại Hạn</th><th>Mức năm</th><th>Dấu hiệu Nam Phái &amp; Tứ Hóa</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="muted" style="font-size:12.5px;margin:.4em 0 0">Mẹo: Bấm trực tiếp vào bất kỳ <b>năm</b> nào trong bảng để chuyển toàn bộ lá số và sao lưu sang xem năm đó (mốc ngày 15/06 dương lịch).</p>`;
+}
 function renderNP(H){
  const z=S.zh,v=S.vi,M=S.menh,T=S.than,cm=cucMenh(z),meH=cm.na.split(' ').pop();
  const mBr=brI(M),tBr=brI(T),mChiH=NP_CHI_H[mBr],mThH=NP_TH_CUC[mBr%4];
@@ -2660,7 +2729,13 @@ function renderNP(H){
 
  <h3 style="margin-top:20px">7. Luận 6 Trục Đối Xung Nam Phái (Lục Tuyến — 六線)</h3>
  <p class="muted">Trong Nam Phái (Trung Châu &amp; Tử Vi Việt Nam), 12 cung liên kết thành 6 trục đối xung; cát hung, Tuần Triệt, Lộc Kỵ ở một đầu trục luôn tác động thẳng sang đầu đối diện.</p>
- <div class="cols">${npSixAxes()}</div>`;
+ <div class="cols">${npSixAxes()}</div>
+
+ <h3 style="margin-top:20px">8. Luận chuyên biệt ${S.o.g==='女'?'Nữ Mệnh':'Nam Mệnh'} theo Nam Phái</h3>
+ ${npGenderAnalysis()}
+
+ <h3 style="margin-top:20px">9. Diễn biến 10 năm trong Đại Hạn hiện tại</h3>
+ ${npTenYears(H)}`;
 }
 function renderDB(){
  const o=S.o,[hh,mm]=o.tm.split(':').map(Number),rows=[];
@@ -2940,7 +3015,7 @@ function renderTab(H){
  if(tab==='vh'){
   const ages=z.palaces.map((p,i)=>({i,r:p.decadal.range})).sort((a,b)=>a.r[0]-b.r[0]);
   h=(H?luanHan(H):'<p class="note">Ngày xem vận đang ở trước ngày sinh nên chưa có vận hạn. Đổi ô "Xem vận hạn ngày" phía trên.</p>')+`<h2>Đại hạn 10 năm</h2><div class="scroll"><table><thead><tr><th>Tuổi (mụ)</th><th>Cung</th><th>Can Chi</th><th>Chính tinh</th><th>Tứ Hóa đại hạn → cung gốc</th></tr></thead><tbody>${ages.map(a=>{const p=z.palaces[a.i],cur=H&&H.z.decadal.index===a.i;
-   return `<tr${cur?' style="background:var(--plum2)"':''}><td class="num">${a.r[0]}–${a.r[1]}${cur?' ◀':''}</td><td><b>${esc(v.palaces[a.i].name)}</b></td><td><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span></td><td>${esc(v.palaces[a.i].majorStars.map(s=>s.name).join(', ')||'Vô chính diệu')}</td><td>${flights(a.i).map(f=>`${chipM(MUT[f.k])} ${esc(V(f.star))}${f.to!=null?' → '+esc(v.palaces[f.to].name):''}`).join(' &nbsp;')}</td></tr>`}).join('')}</tbody></table></div>`;
+   return `<tr${cur?' style="background:var(--plum2)"':''}><td class="num">${a.r[0]}–${a.r[1]}${cur?' ◀':''}</td><td><b>${esc(v.palaces[a.i].name)}</b></td><td><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span></td><td>${esc(v.palaces[a.i].majorStars.map(s=>s.name).join(', ')||'Vô chính diệu')}</td><td>${flights(a.i).map(f=>`${chipM(MUT[f.k])} ${esc(V(f.star))}${f.to!=null?' → '+esc(v.palaces[f.to].name):''}`).join(' &nbsp;')}</td></tr>`}).join('')}</tbody></table></div>`+(H?`<h2 style="margin-top:22px">Diễn biến 10 năm trong đại hạn hiện tại (Nam phái)</h2>${npTenYears(H)}`:'');
   if(H){const y=H.z.yearly;h+=`<h2 style="margin-top:22px">Lưu niên <span class="hz">${y.heavenlyStem}${y.earthlyBranch}</span> (theo ngày ${H.d.split('-').reverse().join('/')})</h2>
    <p>Cung lưu niên Mệnh: <b>${esc(v.palaces[y.index].name)}</b> · Tiểu hạn: <b>${esc(v.palaces[H.z.age.index].name)}</b> · Tuổi mụ ${H.z.age.nominalAge}.</p>${(()=>{const na=H.z.age.nominalAge,st0=Math.min(...z.palaces.map(p=>p.decadal.range[0]));if(na>=st0)return '';const DN=['命宫','财帛','疾厄','夫妻','福德','官禄'];if(na<=6){const i=z.palaces.findIndex(p=>p.name===DN[na-1]);return `<p>Chưa vào đại hạn đầu (khởi tuổi ${st0}). <b>Đồng hạn</b> theo Toàn Thư 「一命二財三疾厄，四妻五福六官祿」: tuổi ${na} xem cung <b>${esc(v.palaces[i].name)}</b>.</p>`}return `<p>Chưa vào đại hạn đầu (khởi tuổi ${st0}). Toàn Thư chỉ ghi đồng hạn đến tuổi 6, sau đó 「餘年一派順流行」 — công cụ xem theo tiểu hạn.</p>`})()}
    <div class="fly">${y.mutagen.map((n,k)=>`${chipM(MUT[k])}<span>${esc(V(n))} → cung gốc ${S.starAt[n]!=null?esc(v.palaces[S.starAt[n]].name):'—'}, cung lưu niên ${S.starAt[n]!=null?esc(V(y.palaceNames[S.starAt[n]])):'—'}</span>`).join('')}</div>
@@ -3000,6 +3075,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v42 (Nam phái chuyên sâu, đợt ba &amp; đồng bộ 3D):</b> Thêm <b>Bảng 10 năm liên tiếp trong Đại Hạn hiện tại</b> (Lưu Niên, Tiểu Hạn, LN Đại Hạn phép Việt Nam, Song Lộc / Điệp Kỵ / Song Tang Hổ / Lưu Lộc Mã / Lưu Hồng Loan, bấm vào năm để chuyển lá số trực tiếp); thêm mục <b>Luận chuyên biệt Nam Mệnh / Nữ Mệnh</b> theo Nam phái; đồng bộ lớp Nam phái (Vòng Thái Tuế, Nhị Hợp, Tuần/Triệt, Giáp cung) sang không gian <b>Thiên Bàn 3D</b> (<code>3d.html</code>) kèm tia nối Nhị Hợp phát sáng trên mặt đĩa 3D.</p>
   <p><b>Bản v41 (Nam phái chuyên sâu, đợt hai):</b> Thêm <b>Lưu Thiên Khốc</b> (<code>L.Thiên Khốc</code>) và <b>Lưu Thiên Hư</b> (<code>L.Thiên Hư</code>) lên ô lá số Việt Nam; bổ sung 10 cách cục Nam phái &amp; Toàn Thư vào bộ phát hiện <code>GE</code> (Dương Lương Xương Lộc, Tử Phủ Vũ Tướng, Tứ Linh, Tam Minh Đào Hồng Hỷ, Mã Khốc Khách, Vô Chính Diệu đắc Tam Không, Nhật Nguyệt phản bối, Linh Xương Đà Vũ, Đào Hồng Không Kiếp, Mệnh Không Thân Kiếp); thêm thẻ <b>Tóm tắt Bản Mệnh Nam Phái</b> và mục <b>7. Luận 6 Trục Đối Xung (Lục Tuyến)</b> trong tab Nam phái chuyên sâu; thêm dấu hiệu vận hạn Nam phái (Lưu Thái Tuế trùng/xung Mệnh, Song Tang – Song Hổ, Song Khốc – Song Hư, Lưu Lộc Mã giao trì, Lưu Mã Khốc Khách, Lưu Đào Hồng Hỷ) vào tab Vận hạn.</p>
   <p><b>Bản v40 (Nam phái chuyên sâu):</b> Thêm tab <b>Nam phái chuyên sâu</b> gồm 6 trụ cột của hệ Tam Hợp &amp; Tử Vi Việt Nam (Thái Thứ Lang, cụ Thiên Lương): (1) Tam Tài Thiên Thời – Địa Lợi – Nhân Hòa &amp; sinh khắc Ngũ Hành 3 tầng (Bản Mệnh ↔ Cung Mệnh / Tam Hợp Cục / Cục / Chính tinh thủ Mệnh) kèm sinh ngày–đêm; (2) Tứ Bộ Vòng Thái Tuế (Tuế Hổ Phù, Tang Tuế Điếu, Âm Long Trực, Dương Tử Phúc), Tứ Linh, Thiên Không vòng Thái Tuế; (3) Hệ trục 4 bộ tinh hệ &amp; chuyển pha Mệnh → Thân, luận Vô Chính Diệu (Tam Không/Nhị Không, Nhật Nguyệt chiếu, sát đắc địa), Tuần–Triệt tiền/hậu vận và cơ chế chế hóa sát tinh; (4) Nhị Hợp (Lục Hợp) và quét 16 bộ Giáp cung cho Mệnh, Thân và cả 12 cung; (5) 6 vị trí trọng yếu Vòng Tràng Sinh và thế đứng Lộc Tồn; (6) Bảng Đại Hạn 10 năm Nam Phái (Thái Tuế, Địa lợi, Trúc La Sát–Phá–Tham, Tuần/Triệt). Đồng thời gắn thêm góc nhìn Nam Phái (Thái Tuế, Nhị Hợp, Giáp cung) vào khung luận từng cung và phần luận Đại Hạn.</p>
   <p><b>Bản v39 (Thiên Bàn &amp; Nhân Thể 3D):</b> Thêm trang tương tác 3D (<code>3d.html</code>) nối trực tiếp từ trang lá số, đồng bộ năm sinh, giới tính và 12 cung lá số sang đĩa Thiên Bàn 3D.</p>
@@ -3039,6 +3115,7 @@ function renderTab(H){
   <h2>Nguồn</h2><ul>${KB.sources.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join('')}</ul></div></div>`;
  }
  $('#tabc').innerHTML=h;
+ $('#tabc').querySelectorAll('[data-jump-yr]').forEach(b=>b.onclick=()=>{$('#hd').value=`15/06/${b.dataset.jumpYr}`;render()});
  if(tab==='cd'){$('#tabc').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{CD=b.dataset.cd;renderTab(horo())});$('#tabc').querySelectorAll('[data-cdm]').forEach(b=>b.onclick=()=>{CDM=b.dataset.cdm;renderTab(horo())});}
  if(tab==='ls')bindSaved();
  if(tab==='dt'){const e=$('#dtyy');if(e)e.onchange=()=>{DTYY=e.value;renderTab(horo())};}
