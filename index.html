@@ -1698,6 +1698,28 @@ const hasA=(i,n)=>S.zh.palaces[i].adjectiveStars.some(x=>x.name===n)||has(i,n);
 const khongVong=i=>hasA(i,'截路')||hasA(i,'空亡')||hasA(i,'旬空')||tuanP().includes(brI(i));
 const kep=(i,a,b)=>(has((i+1)%12,a)&&has((i+11)%12,b))||(has((i+1)%12,b)&&has((i+11)%12,a));
 const SAT4=['擎羊','陀罗','火星','铃星'];
+// Quyền, Khoa nhập từng cung (Phi tinh Tứ Hóa nhập thập nhị cung)
+const QK12={'命宫':['Bản thân chủ động, có chính kiến, dễ đứng ra dẫn dắt; đi kèm cứng đầu, dễ va chạm.','Có tiếng tốt, được tin cậy; học hành thi cử thuận, gặp khó thường có người gỡ giúp.'],
+'兄弟':['Anh em, bạn ngang hàng có tiếng nói, hay muốn phần hơn; mình thường phải nhường.','Anh em, bạn thân tử tế, giúp nhau bằng lời khuyên và uy tín hơn là tiền.'],
+'夫妻':['Phối ngẫu giỏi, có chủ kiến, dễ nắm quyền trong nhà; hôn nhân hay tranh luận.','Phối ngẫu có học, hiền hòa; tình cảm êm, ít ồn ào.'],
+'子女':['Con cái, cấp dưới cá tính mạnh, khó bảo; hợp tác có người muốn cầm trịch.','Con cái, học trò chăm học, hiểu chuyện; cấp dưới đáng tin.'],
+'财帛':['Chủ động kiếm tiền, nắm được nguồn thu, dám làm lớn; cũng dễ tranh chấp tiền bạc.','Tiền vào đều, kiếm bằng chuyên môn và uy tín; tài chính ổn hơn là lớn.'],
+'疾厄':['Thể lực khá, nhưng bệnh nếu có thì rõ, nên chữa dứt điểm. Đây là cảnh báo theo cổ thư, không phải chẩn đoán.','Gặp thầy gặp thuốc, bệnh dễ chữa. Đây là lời cổ thư, không phải chẩn đoán.'],
+'迁移':['Ra ngoài có vị thế, được nể, hợp đi xa lập nghiệp; dễ va chạm với người ngoài.','Ra ngoài có tiếng tốt, gặp quý nhân nơi xa.'],
+'仆役':['Bạn bè, đối tác mạnh, có khi lấn át mình; người dưới hay cãi.','Bạn bè có học, giao du với người tử tế, được tiếng nhờ quan hệ.'],
+'官禄':['Có thực quyền trong công việc, hợp quản lý, dễ lên chức; trách nhiệm và áp lực cũng lớn.','Công việc có danh, hợp chuyên môn, dạy học, thi cử; được cấp trên ghi nhận.'],
+'田宅':['Nắm quyền về nhà đất, tài sản, dễ có việc mua bán nhà; trong nhà có người nói to.','Nhà cửa yên ổn, gia phong nề nếp, tài sản giữ được.'],
+'福德':['Ý chí mạnh, nhiều ham muốn, thích làm theo ý mình; khó thư thả.','Tâm tính điềm đạm, thích học hỏi, đời sống tinh thần thanh nhã.'],
+'父母':['Cha mẹ, cấp trên nghiêm, quản chặt; giấy tờ, thủ tục có thế mạnh.','Cha mẹ, cấp trên có học, quý mến mình; giấy tờ, thi cử thuận.']};
+// k: 0 Lộc, 1 Quyền, 2 Khoa, 3 Kỵ; role: vai trò cung; q: chỉ số cung gốc nơi sao hóa nằm
+const nhapT=(k,role,q)=>{let t=k===0?KB.nhap[role][0]:k===3?KB.nhap[role][1]:(QK12[role]||KB.quyenKhoa)[k-1];if(q==null||!S.zh.palaces[q])return t;
+ const kk=has(q,'地空')||has(q,'地劫'),yd=has(q,'擎羊')||has(q,'陀罗'),khoa=stars(S.zh.palaces[q]).some(x=>x.mutagen==='科'),lt=has(q,'禄存');
+ if(k===0&&kk)t+=' Cung có Không Kiếp: lộc dễ đến rồi đi, khó giữ.';
+ if(k===0&&lt)t+=' Gặp Lộc Tồn cùng cung: lộc chồng lộc, bền hơn.';
+ if(k===3&&yd)t+=' Kỵ gặp Kình hoặc Đà cùng cung: phần xấu nặng thêm.';
+ if(k===3&&khoa)t+=' Cung có Hóa Khoa gốc: phần xấu được đỡ bớt.';
+ if(k===1&&kk)t+=' Cung có Không Kiếp: quyền dễ hư, nói mạnh mà làm không tới.';
+ return t};
 const kbx=(n,i)=>{const P=S.zh.palaces,tp=sanfang(i),T=[],X=[],br=brOf(i,n),MV=['庙','旺'].includes(br),HM=(KB.bright[br]||{w:0}).w<0,b=CHI.indexOf(P[i].earthlyBranch),mut=(j,m)=>stars(P[j]).some(s=>s.mutagen===m),inTP=x=>hasIn(tp,x),cnt=a=>a.filter(inTP).length,satN=cnt([...SAT4,'地空','地劫']),ky=tp.some(j=>mut(j,'忌')),lu=inTP('禄存')||tp.some(j=>mut(j,'禄')),nb=[(i+1)%12,(i+11)%12],sk=x=>has(i,x);
  switch(n){
  case '紫微':{const f=cnt(['左辅','右弼','天魁','天钺','文昌','文曲'])+(kep(i,'左辅','右弼')?1:0);if(f>=2)T.push('Có phụ tá (Tả Hữu, Khôi Việt, Xương Khúc) hội về: thành "quân thần khánh hội", có uy, được người giúp, làm được việc lớn.');if(!f)X.push('Không có phụ tá nào hội về: thành "cô quân tại dã", dễ tự phụ, cô độc, nói nhiều làm ít.');if(satN>=2)X.push('Gặp nhiều sát tinh: dễ độc đoán.');break}
@@ -1774,11 +1796,25 @@ function lnHan(H){if(!H)return null;const z=S.zh,di=H.z.decadal.index,st=z.palac
  const x=k===1?di:k===2||k===4?di+6:k===3?di+6-dir:di+6+dir*(k-4);return {i:((x%12)+12)%12,k}}
 function flights(i){const st=S.zh.palaces[i].heavenlyStem;return S.sih[st].map((n,k)=>({k,star:n,to:S.starAt[n]}))}
 
+// Lời tạp diệu theo lá số: giới tính, cung có sát hay cát
+function adjT(n,i){let t=KB.adj[n]||'';const nam=S.zh.gender==='男'||S.zh.gender==='male',P=S.zh.palaces[i],sat=stars(P).filter(x=>[...SAT4,'地空','地劫'].includes(x.name)||x.mutagen==='忌').length,cat=stars(P).filter(x=>x.type==='major'&&(KB.bright[x.brightness]||{w:0}).w>0).length+stars(P).filter(x=>x.mutagen==='禄'||x.mutagen==='权'||x.mutagen==='科').length;
+ if(n==='孤辰')t=nam?'Cô Thần: cô độc, ít nương tựa. Sách nói nam sợ Cô Thần (男怕孤辰), nên với lá số nam phải xét kỹ.':'Cô Thần: cô độc, ít nương tựa. Với lá số nữ, sách xét nặng Quả Tú hơn, Cô Thần lực nhẹ.';
+ if(n==='寡宿')t=nam?'Quả Tú: cô đơn, lạnh nhạt. Với lá số nam, sách xét nặng Cô Thần hơn, Quả Tú lực nhẹ.':'Quả Tú: cô đơn, lạnh nhạt. Sách nói nữ sợ Quả Tú (女怕寡宿), nên với lá số nữ phải xét kỹ.';
+ if(n==='天伤')t='Hao tổn, thường do người ngoài, bạn bè mà ra; sao này luôn an ở cung Nô Bộc.';
+ if(n==='天使')t='Tai ách, bệnh tật; sao này luôn an ở cung Tật Ách, đến hạn đi qua mới cần để ý.';
+ if(n==='旬空'||n==='截路'){if(sat&&!cat)t+=' Cung có sát hoặc Kỵ: phần xấu được giảm bớt.';else if(cat&&!sat)t+=' Cung có cát tinh: phần tốt cũng bị giảm, việc đến chậm.';else if(cat&&sat)t+=' Cung có cả cát lẫn hung: cả hai đều giảm.';else if(!P.majorStars.length)t+=' Cung vô chính diệu: sao mượn từ cung đối chiếu sang cũng bị giảm lực.';}
+ if(n==='咸池'&&(has(i,'贪狼')||has(i,'廉贞')||hasA(i,'天姚')))t+=' Đi cùng '+['贪狼','廉贞'].filter(x=>has(i,x)).concat(hasA(i,'天姚')?['天姚']:[]).map(V).join(', ')+': tính đào hoa nặng hơn.';
+ if(n==='天刑'&&(has(i,'擎羊')||has(i,'陀罗')))t+=' Gặp Kình hoặc Đà cùng cung: dễ dính kiện tụng, mổ xẻ hơn.';
+ if((n==='红鸾'||n==='天喜')&&P.name==='夫妻')t+=' Ở Phu Thê: chủ hôn nhân sớm, có duyên.';
+ return t}
 function score(i,raw){
  const p=S.zh.palaces[i];let s=0;
- const add=(st,f)=>{if(st.type==='major'){const b=KB.bright[st.brightness];s+=f*(1+(b?b.w:0));}else{const m=KB.minor[st.name];if(m)s+=f*(m.k==='sat'?-1:m.k==='cat'?0.7:m.k==='loc'?1.1:0.2);}if(st.mutagen){s+=f*KB.mutagen[st.mutagen].w;}};
- stars(p).forEach(st=>add(st,1));
- if(!p.majorStars.length)stars(S.zh.palaces[(i+6)%12]).filter(x=>x.type==='major').forEach(st=>add(st,0.6));
+ const add=(st,f)=>{const g=['庙','旺','得'].includes(st.brightness),h=st.brightness==='陷';if(st.type==='major'){const b=KB.bright[st.brightness];s+=f*(1+(b?b.w:0));}else{const m=KB.minor[st.name];if(m)s+=f*(m.k==='sat'?(g?-0.5:h?-1.2:-1):m.k==='cat'?(h?0.3:0.7):m.k==='loc'?1.1:0.2);}if(st.mutagen){s+=f*KB.mutagen[st.mutagen].w;}};
+ // Tuần, Triệt: cát hung trong cung đều giảm (旬空/截空 減力)
+ const tt=(tuanP().includes(brI(i))||hasA(i,'截路')||hasA(i,'旬空'))?0.75:1;
+ stars(p).forEach(st=>add(st,tt));
+ // Vô chính diệu mượn chính tinh cung đối; cộng với phần chiếu 0,35 ở dưới thành khoảng 0,65
+ if(!p.majorStars.length)stars(S.zh.palaces[(i+6)%12]).filter(x=>x.type==='major').forEach(st=>add(st,raw?0.6:0.3));
  if(raw)return s;
  [(i+4)%12,(i+8)%12,(i+6)%12].forEach(j=>stars(S.zh.palaces[j]).forEach(st=>add(st,0.35)));
  return s;
@@ -1984,7 +2020,7 @@ function renderPanel(H){
  h+=sysHtml(i);
  p.majorStars.forEach((s,j)=>h+=starBlock(s,q.majorStars[j].name,i===S.menh||p.name==='官禄',p.name));
  p.minorStars.forEach((s,j)=>h+=starBlock(s,q.minorStars[j].name));
- const adj=p.adjectiveStars.map((s,j)=>KB.adj[s.name]?`<b>${esc(q.adjectiveStars[j].name)}</b>: ${esc(KB.adj[s.name])}`:'').filter(Boolean);
+ const adj=p.adjectiveStars.map((s,j)=>KB.adj[s.name]?`<b>${esc(q.adjectiveStars[j].name)}</b>: ${esc(adjT(s.name,i))}`:'').filter(Boolean);
  if(adj.length){const ac=p.adjectiveStars.filter(x=>cvRows(x.name).length);h+=`<div class="si"><div class="muted" style="font-size:13px">Tạp diệu</div>${adj.join('<br>')}${ac.length?`<details><summary class="muted" style="font-size:13px;cursor:pointer">Cổ văn có nguồn: ${ac.map(x=>esc(V(x.name))).join(', ')}</summary>${ac.map(x=>cvHtml(cvRows(x.name))).join('')}</details>`:''}</div>`}
  h+=tt12Html(p);
  h+=`<div class="si muted" style="font-size:13.5px">Trường sinh: <b>${esc(q.changsheng12)}</b> — ${esc((KB.cs12.split('|').find(x=>x.startsWith(p.changsheng12))||'').slice(p.changsheng12.length+1))} · Bác sĩ: ${esc(q.boshi12)} · Tướng tiền: ${esc(q.jiangqian12)} · Tuế tiền: ${esc(q.suiqian12)}</div>`;
@@ -2068,7 +2104,7 @@ function luanHan(H){
  const lab=x=>{const d=x-avg;return d>sd*0.5?['tốt','cat']:d<-sd*0.5?['kém','hung']:['trung bình','trung']};
  const L0=lab(raw[M]),L1=lab(van(di,D.mutagen,'d')),L2=lab(van(yi,Y.mutagen,'y'));
  const nat=i=>esc(v.palaces[i].name),rd=i=>esc(V(D.palaceNames[i])),ry=i=>esc(V(Y.palaceNames[i]));
- const hoa=(muts,roleFn)=>muts.map((n,k)=>{const p=at(n);if(p==null)return '';const role=roleFn(p);const t=k===0?KB.nhap[role][0]:k===3?KB.nhap[role][1]:KB.quyenKhoa[k-1];
+ const hoa=(muts,roleFn)=>muts.map((n,k)=>{const p=at(n);if(p==null)return '';const role=roleFn(p);const t=nhapT(k,role,p);
   return `${chipM(MUT[k])}<span><b>${esc(V(n))}</b> → cung gốc ${nat(p)}, vai trò <b>${esc(V(role))}</b>: ${esc(t)}</span>`}).join('');
  const W=[];const add=(k,t)=>W.push([k,t]);
  if(D.heavenlyStem===Y.heavenlyStem)add('trung',`Can lưu niên trùng can đại hạn (${D.heavenlyStem}): Tứ Hóa và Kình Đà của hai tầng rơi đúng cùng chỗ, nên Điệp Kỵ, Song Lộc và các lớp Kình Đà dưới đây là hệ quả của sự trùng can này, lực mạnh gấp đôi.`);
@@ -2317,7 +2353,7 @@ function cdHtml(H){
  if(khongVong(i))bad.push('Cung gặp Tuần, Triệt hoặc Không Vong: cát hung đều giảm, việc hay đến chậm.');
  // Tứ Hóa sinh năm
  S.sih[z.chineseDate[0]].forEach((n,k)=>{const q=at(n);if(q==null)return;
-  if(q===i){const t=k===0?KB.nhap[p.name][0]:k===3?KB.nhap[p.name][1]:KB.quyenKhoa[k-1];(k===3?bad:good).push(`${chipM(MUT[k])} Hóa ${MV[k]} sinh năm (${esc(V(n))}) nằm ngay cung: ${esc(t)}`);if(k===0)fl.loc=1;if(k===3)fl.ky=1}
+  if(q===i){const t=nhapT(k,p.name,i);(k===3?bad:good).push(`${chipM(MUT[k])} Hóa ${MV[k]} sinh năm (${esc(V(n))}) nằm ngay cung: ${esc(t)}`);if(k===0)fl.loc=1;if(k===3)fl.ky=1}
   else if(k===3&&q===opp){bad.push(`${chipM(MUT[3])} Hóa Kỵ sinh năm (${esc(V(n))}) ở ${pn(q)}, xung thẳng vào cung.`);fl.ky=1}
   else if(k<3&&tp.includes(q)){good.push(`${chipM(MUT[k])} Hóa ${MV[k]} sinh năm (${esc(V(n))}) ở ${pn(q)}, chiếu về cung.`);if(k===0)fl.loc=1}});
  const pr=x=>/class="chip/.test(x)?3:/^Sát tinh|tam phương có/.test(x)?2:/<b>/.test(x)?1:0;good.sort((a,b)=>pr(b)-pr(a));bad.sort((a,b)=>pr(b)-pr(a));
@@ -2335,8 +2371,8 @@ function cdHtml(H){
  // vận
  let van='';if(H){const D=H.z.decadal,Y=H.z.yearly,rg=z.palaces[D.index].decadal.range;
   const ly=(Lr,lb)=>{const j=Lr.palaceNames.indexOf(p.name);if(j<0)return '';const LL=C.vlab(cdVan(j,Lr.mutagen)),ev=[],lq=at(Lr.mutagen[0]),kq=at(Lr.mutagen[3]);
-   if(lq===j)ev.push(`${chipM(MUT[0])} Lộc ${lb} (${esc(V(Lr.mutagen[0]))}) nhập: ${esc(KB.nhap[p.name][0])}`);
-   if(kq===j)ev.push(`${chipM(MUT[3])} Kỵ ${lb} (${esc(V(Lr.mutagen[3]))}) nhập: ${esc(KB.nhap[p.name][1])}`);else if(kq!=null&&(kq+6)%12===j)ev.push(`${chipM(MUT[3])} Kỵ ${lb} (${esc(V(Lr.mutagen[3]))}) ở ${pn(kq)}, xung vào.`);
+   if(lq===j)ev.push(`${chipM(MUT[0])} Lộc ${lb} (${esc(V(Lr.mutagen[0]))}) nhập: ${esc(nhapT(0,p.name,j))}`);
+   if(kq===j)ev.push(`${chipM(MUT[3])} Kỵ ${lb} (${esc(V(Lr.mutagen[3]))}) nhập: ${esc(nhapT(3,p.name,j))}`);else if(kq!=null&&(kq+6)%12===j)ev.push(`${chipM(MUT[3])} Kỵ ${lb} (${esc(V(Lr.mutagen[3]))}) ở ${pn(kq)}, xung vào.`);
    return {j,LL,ev}};
   const a=ly(D,'đại hạn'),b=ly(Y,'lưu niên');
   const row=(x,t)=>x?`<p style="margin:.35em 0">${t}: cung ${esc(KB.palaces[p.name].vi)} của vận nằm ở cung gốc <b>${pn(x.j)}</b>, mức ${cdTone(x.LL)}.${x.ev.length?'<br>'+x.ev.join('<br>'):''}</p>`:'';
@@ -2371,7 +2407,7 @@ function cdNam(H,gon,C){
  if(at(yKy)!=null&&at(yKy)===at(bKy))ev.push(['hung',`Kỵ lưu niên chồng lên Kỵ sinh năm ở cung ${pn(at(bKy))}: chuyện cũ dễ tái phát.`]);
  if(at(yLoc)!=null&&(yLoc===dLoc||at(yLoc)===at(dLoc)))ev.push(['cat',`Song Lộc ở cung ${pn(at(yLoc))}: vùng thuận lợi rõ nhất của năm.`]);
  if(at(yLoc)!=null&&at(yLoc)===at(yKy))ev.push(['trung',`Lộc Kỵ lưu niên cùng ở cung ${pn(at(yLoc))}: được rồi lại mất.`]);
- const hoa=Y.mutagen.map((n,k)=>{const q=at(n);if(q==null)return '';const role=Y.palaceNames[q],t=k===0?KB.nhap[role][0]:k===3?KB.nhap[role][1]:KB.quyenKhoa[k-1];return (gon&&(k===1||k===2))?'':`<li>${chipM(MUT[k])} ${esc(V(n))} ở cung gốc ${pn(q)}, tức việc <b>${esc(V(role))}</b> của năm: ${esc(t)}</li>`}).join('');
+ const hoa=Y.mutagen.map((n,k)=>{const q=at(n);if(q==null)return '';const role=Y.palaceNames[q],t=nhapT(k,role,q);return (gon&&(k===1||k===2))?'':`<li>${chipM(MUT[k])} ${esc(V(n))} ở cung gốc ${pn(q)}, tức việc <b>${esc(V(role))}</b> của năm: ${esc(t)}</li>`}).join('');
  const by=CDT.filter(x=>x[2]).map(([k,t,nm])=>{const j=Y.palaceNames.indexOf(nm);if(j<0)return '';const LL=C.vlab(cdVan(j,Y.mutagen));return `<li><button type="button" class="cdlink" data-cd="${k}">${t}</button>: ${cdTone(LL)} <span class="muted">(cung gốc ${pn(j)})</span></li>`}).join('');
  const nh=Object.keys(tt3Eval(H)||{}).length;
  const kyRole=at(yKy)!=null?V(Y.palaceNames[at(yKy)]):'',locRole=at(yLoc)!=null?V(Y.palaceNames[at(yLoc)]):'';
@@ -2476,6 +2512,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v37 (soát luận giải, đợt ba):</b> Chấm điểm cung: Kình Đà Hỏa Linh đắc địa trừ nhẹ hơn, hãm trừ nặng hơn; Xương Khúc hãm cộng ít; cung gặp Tuần, Triệt thì cát hung đều giảm một phần tư; cung vô chính diệu mượn cung đối không còn bị tính hai lần. Hóa Quyền, Hóa Khoa nhập cung nay có lời riêng cho từng cung thay cho một câu chung; Lộc gặp Không Kiếp, Lộc chồng Lộc Tồn, Kỵ gặp Kình Đà, Kỵ gặp Khoa gốc có lời thêm. Tạp diệu: Cô Thần, Quả Tú luận theo giới tính (男怕孤辰，女怕寡宿); Tuần Triệt nói rõ giảm cát hay giảm hung theo sao trong cung; Hàm Trì đi với Tham, Liêm, Riêu và Thiên Hình gặp Kình Đà có lời thêm.</p>
   <p><b>Bản v36 (soát luận giải, đợt hai):</b> Lời chính tinh tại từng cung (43 câu có điều kiện như "miếu vượng thì", "hãm thì", "gặp sát", "gặp Lộc") nay chỉ giữ vế ứng với lá số; câu chia Nam mệnh/Nữ mệnh chỉ in vế đúng giới tính; câu "nếu không gặp sát" mà lá số có sát thì ghi rõ là khó trọn. Sao Bất (không đắc địa) không còn bị gọi là hãm. Phụ tinh: Tả Hữu đơn thủ Mệnh, Lộc Mã giao trì, Hỏa Tham/Linh Tham chỉ nói khi lá số có. Cách Cực hướng ly minh và Thạch trung ẩn ngọc ghi rõ lá số đủ hay thiếu điều kiện Toàn Thư (sát, Kỵ, Khoa Quyền Lộc).</p>
   <p><b>Bản v35 (soát luận giải):</b> Miếu hãm mặc định đổi sang Toàn Thư: chính tinh theo bảng của sách, chỗ sách không ghi thì theo bảng phổ biến; lưu nguyệt mặc định theo Toàn Thư (từ cung Thái Tuế); bảng sách Việt vẫn chọn được trong Tùy chọn chuyên sâu. Lời tốt xấu của 14 chính tinh chỉ in khi lá số đúng điều kiện (ví dụ "hình kỵ giáp ấn" chỉ in khi Thiên Tướng thật sự bị Kình Dương và Hóa Kỵ kẹp). Câu cổ văn được xét điều kiện theo lá số: câu ứng thì in, câu chưa đủ điều kiện để riêng mục tham khảo; câu Toàn Thư của tinh hệ ghi rõ điều kiện còn thiếu (can năm, vị trí, sát tinh). Cung vô chính diệu không còn chép nguyên lời của cung đối diện mà nói rõ là mượn sao chiếu sang, và ghi Tứ Hóa thuộc cung gốc. Lời tinh hệ bỏ vế nói về cung kia của cặp. Vận hạn gộp các dấu hiệu Kình Đà lặp thành một câu cho mỗi cung, nói rõ cung đó là Mệnh lưu niên, Mệnh đại hạn hay đối cung, và báo khi can lưu niên trùng can đại hạn. Thân cư cung nào có lời luận riêng. Mặt mạnh của chủ đề tính cả cát tinh chiếu từ tam phương.</p>
   <p><b>Bản v34:</b> Định tạp cục xét thêm 3 cách (Cẩm thượng thiêm hoa, Cát hung tương bạn, Khô mộc phùng xuân) và có đủ 8 câu nguyên văn. Thêm Phi Thiên Tam Sát (Tấu Thư, Tướng Quân, Trực Phù) của năm xem, hiện là "L.Tam Sát" trên lá số, là sao tham khảo vì Đẩu Số Tuyên Vi không dùng. Câu Toàn Thư "Thái Tuế hành chí Tấu Thư, Tướng Quân, Trực Phù…" nay xét theo bộ Tam Sát này thay cho Tấu Thư, Tướng Quân vòng Bác Sĩ.</p>
@@ -2668,7 +2705,7 @@ function fillNC(){
 }
 
 // ===== Góp ý dùng thử =====
-const VER='v36';
+const VER='v37';
 const GYT={an:'An sao sai (vị trí sao, cục, Mệnh, đại hạn)',luan:'Lời luận / cổ văn sai hoặc thiếu nguồn',ung:'Khó dùng, lỗi giao diện',de:'Đề xuất thêm'};
 const PILOT=['An lá số của chính mình (và người thân đã đồng ý) theo cả dương lịch và âm lịch; so với lá số giấy hoặc phần mềm đang quen dùng.','Thử một lá sinh giờ Tý (23h–1h), một lá sinh tháng nhuận, một lá sinh trước 1975 ở miền Nam.','Mở "Tùy chọn chuyên sâu", đổi phái Tứ Hóa và quy ước an sao; xem tab "Độ vững" để biết phần nào của lá số đổi theo lựa chọn.','Bấm từng cung, đọc phần luận và cổ văn; ghi lại câu nào thấy sai so với sách mình học.','Xem tab "Cách cục" và "Vận hạn" cho năm hiện tại và vài năm đã qua có biến cố.','Nhập ít nhất 5 sự kiện chắc chắn ở "Sổ nghiệm", xem kết quả kiểm chứng và "Định bàn 12 giờ".','Lưu lá số, tải lại trang, mở lại; thử "Xuất JSON" rồi "Nhập JSON".','Nếu được mời vào sổ chung: đọc thỏa thuận, đồng ý, góp một lá số bằng bí danh, rồi thử xóa.','Mỗi chỗ sai hoặc khó hiểu: gửi một góp ý ở dưới, đính kèm lá số đang xem nếu là lỗi an sao.'];
 function renderGY(){return `<h2>Góp ý dùng thử</h2>
