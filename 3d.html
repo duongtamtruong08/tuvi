@@ -111,7 +111,13 @@ canvas{display:block;width:100%;height:100%}
 .sync-toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
 
 /* Palace Floating Info (Right side when chart synced or clicking Chi) */
-.palace-hud{position:fixed;top:62px;right:16px;z-index:18;width:255px;max-width:calc(100vw - 32px);background:rgba(13,18,32,0.76);border:1px solid var(--panel-border);border-radius:14px;padding:12px 13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,0.45);transition:opacity .2s ease}
+.right-stack{position:fixed;top:62px;right:16px;z-index:18;width:268px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.right-stack > *{pointer-events:auto}
+.palace-hud{background:rgba(13,18,32,0.78);border:1px solid var(--panel-border);border-radius:14px;padding:12px 13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,0.45);transition:opacity .2s ease}
+.tt-chips{display:flex;gap:5px;margin-top:8px}
+.tt-chip{flex:1;padding:5px 4px;border-radius:7px;border:1px solid rgba(148,163,184,0.22);background:rgba(15,23,42,0.62);color:#cbd5e1;font:600 11px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;text-align:center;transition:all .15s}
+.tt-chip:hover{border-color:var(--accent);color:#fff}
+.tt-chip.pri{border-color:#fb7185;background:rgba(244,63,94,0.22);color:#ffe4e6;box-shadow:0 0 12px rgba(244,63,94,0.28)}
 .palace-hud[hidden]{display:none}
 .ph-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
 .ph-name{font:700 13.5px/1.2 "Noto Serif",serif;color:#fff}
@@ -145,7 +151,7 @@ canvas{display:block;width:100%;height:100%}
 @media(max-width:768px){
   .pill-status{display:none}
   .panel{top:56px;left:10px;width:calc(100vw - 20px);max-height:48vh}
-  .palace-hud{display:none!important}
+  .right-stack{display:none!important}
   .dock{bottom:10px;padding:5px 6px}
   .dock-btn{padding:6px 10px;font-size:11.5px}
 }
@@ -251,15 +257,29 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </aside>
 
-<!-- Right Palace HUD (shows active Địa Chi & synced Tử Vi palace info) -->
-<aside class="palace-hud" id="palace-hud" hidden>
-  <div class="ph-top">
-    <span class="ph-name" id="ph-name">Cung Mệnh</span>
-    <span class="ph-chi" id="ph-chi">Tý · 子</span>
-  </div>
-  <div class="ph-stars" id="ph-stars"></div>
-  <div class="ph-sub" id="ph-sub"></div>
-</aside>
+<!-- Right Stack: Palace HUD + Tật Ách Tam Tiêu Card -->
+<div class="right-stack">
+  <aside class="palace-hud" id="palace-hud" hidden>
+    <div class="ph-top">
+      <span class="ph-name" id="ph-name">Cung Mệnh</span>
+      <span class="ph-chi" id="ph-chi">Tý · 子</span>
+    </div>
+    <div class="ph-stars" id="ph-stars"></div>
+    <div class="ph-sub" id="ph-sub"></div>
+  </aside>
+  <aside class="palace-hud" id="tamtieu-hud" hidden>
+    <div class="ph-top">
+      <span class="ph-name">Tật Ách ↔ Tam Tiêu</span>
+      <span class="ph-chi" id="tt-pri-badge" style="color:#fda4af;background:rgba(244,63,94,0.2)">Hạ Tiêu</span>
+    </div>
+    <div class="ph-sub" id="tt-desc" style="margin-top:2px"></div>
+    <div class="tt-chips">
+      <button type="button" class="tt-chip" data-tt-cam="upper">Thượng Tiêu</button>
+      <button type="button" class="tt-chip" data-tt-cam="middle">Trung Tiêu</button>
+      <button type="button" class="tt-chip" data-tt-cam="lower">Hạ Tiêu</button>
+    </div>
+  </aside>
+</div>
 
 <!-- Hover Tooltip for 3D Thiên Bàn -->
 <div class="disc-tip" id="disc-tip" hidden>
@@ -1297,7 +1317,10 @@ const el = {
   phName: document.getElementById('ph-name'),
   phChi: document.getElementById('ph-chi'),
   phStars: document.getElementById('ph-stars'),
-  phSub: document.getElementById('ph-sub')
+  phSub: document.getElementById('ph-sub'),
+  tamTieuHud: document.getElementById('tamtieu-hud'),
+  ttPriBadge: document.getElementById('tt-pri-badge'),
+  ttDesc: document.getElementById('tt-desc')
 };
 
 // Populate 60 Hoa Giáp dropdown
@@ -1404,9 +1427,13 @@ function applyState() {
   auraColMat.uniforms.uIntensity.value = isVeryBright ? 0.36 : 0.18;
 
   sideMeridianMat.color.copy(cUi);
-  dantianNodes.forEach(n => {
-    n.halo.material.color.copy(isVeryBright ? new THREE.Color('#fde047') : cCore);
-    n.halo.material.opacity = isVeryBright ? 0.92 : 0.55;
+  const ttPriIdx = syncedChart?.tamTieu && syncedChart.tamTieu.sums?.[syncedChart.tamTieu.primary] > 0
+    ? { upper: 0, middle: 1, lower: 2 }[syncedChart.tamTieu.primary]
+    : -1;
+  dantianNodes.forEach((n, idx) => {
+    const isFocus = idx === ttPriIdx;
+    n.halo.material.color.copy(isFocus ? new THREE.Color('#fb7185') : (isVeryBright ? new THREE.Color('#fde047') : cCore));
+    n.halo.material.opacity = isFocus ? 0.98 : (isVeryBright ? 0.92 : 0.55);
   });
 
   // Layers
@@ -1454,13 +1481,29 @@ function applyState() {
   }
 }
 
-// Setup Synced Chart card if data exists
+// Setup Synced Chart card & Tật Ách Tam Tiêu card if data exists
 if (syncedChart) {
   el.syncCard.hidden = false;
   el.syncName.textContent = `Lá số: ${syncedChart.name || 'Chưa đặt tên'}`;
   el.syncMeta.textContent = `${syncedChart.canChiYear || ''} · ${syncedChart.napAm || ''} · ${syncedChart.cuc || ''}`;
   el.inpYear.value = String(state.year);
   el.chkChartRing.checked = state.showChartRing;
+
+  if (syncedChart.tamTieu && syncedChart.tamTieu.zones) {
+    const tt = syncedChart.tamTieu;
+    const labels = { upper: 'Thượng Tiêu', middle: 'Trung Tiêu', lower: 'Hạ Tiêu' };
+    const pri = tt.primary || 'middle';
+    const items = tt.zones[pri] || [];
+    el.tamTieuHud.hidden = false;
+    el.ttPriBadge.textContent = labels[pri] || pri;
+    el.ttDesc.innerHTML = items.length
+      ? items.map(x => `<b>${x.star}:</b> ${x.desc}`).join('<br>') + `<div style="margin-top:4px;opacity:.75;font-size:10px">Tham khảo cổ thư cung Tật Ách (${tt.tatChi}) — bấm vùng dưới để soi 3D.</div>`
+      : `Cung Tật Ách (${tt.tatChi}): chưa có sao trọng tâm nổi bật.`;
+    document.querySelectorAll('[data-tt-cam]').forEach(btn => {
+      btn.classList.toggle('pri', btn.dataset.ttCam === pri && items.length > 0);
+      btn.onclick = () => goToCameraPreset(btn.dataset.ttCam);
+    });
+  }
 }
 
 /* ===================== 13. EVENT LISTENERS ===================== */

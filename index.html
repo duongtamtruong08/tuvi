@@ -1713,12 +1713,13 @@ const brOf=(i,n)=>{const x=stars(S.zh.palaces[i]).find(s=>s.name===n);return x?x
 const mv=(i,n)=>['庙','旺'].includes(brOf(i,n));
 const ham=(i,n)=>brOf(i,n)==='陷';
 const tuanP=()=>{const ys=CAN.indexOf(S.zh.chineseDate[0]),yb=CHI.indexOf(S.zh.chineseDate[1]),x=((yb-ys)%12+12)%12;return [(x+10)%12,(x+11)%12]};
+const trietP=()=>{const ys=CAN.indexOf(S.zh.chineseDate[0]);return [[8,9],[6,7],[4,5],[2,3],[0,1]][ys%5]};
 const brI=i=>CHI.indexOf(S.zh.palaces[i].earthlyBranch);
 // Phi Thiên Tam Sát (Tấu Thư, Tướng Quân, Trực Phù — Toàn Thư 安飛天三殺訣): năm Dần Ngọ Tuất bay vào Hợi Mão Mùi, Thân Tý Thìn vào Tỵ Dậu Sửu, Hợi Mão Mùi vào Thân Tý Thìn, Tỵ Dậu Sửu vào Dần Ngọ Tuất
 const tamSatB=y=>[(y+9)%12,(y+1)%12,(y+5)%12];
 const idxB=b=>S.zh.palaces.findIndex(p=>CHI.indexOf(p.earthlyBranch)===b);
 const hasA=(i,n)=>S.zh.palaces[i].adjectiveStars.some(x=>x.name===n)||has(i,n);
-const khongVong=i=>hasA(i,'截路')||hasA(i,'空亡')||hasA(i,'旬空')||tuanP().includes(brI(i));
+const khongVong=i=>hasA(i,'截路')||hasA(i,'空亡')||hasA(i,'旬空')||tuanP().includes(brI(i))||trietP().includes(brI(i));
 const kep=(i,a,b)=>(has((i+1)%12,a)&&has((i+11)%12,b))||(has((i+1)%12,b)&&has((i+11)%12,a));
 const SAT4=['擎羊','陀罗','火星','铃星'];
 // Quyền, Khoa nhập từng cung (Phi tinh Tứ Hóa nhập thập nhị cung)
@@ -1834,7 +1835,7 @@ function score(i,raw){
  const p=S.zh.palaces[i];let s=0;
  const add=(st,f)=>{const g=['庙','旺','得'].includes(st.brightness),h=st.brightness==='陷';if(st.type==='major'){const b=KB.bright[st.brightness];s+=f*(1+(b?b.w:0));}else{const m=KB.minor[st.name];if(m)s+=f*(m.k==='sat'?(g?-0.5:h?-1.2:-1):m.k==='cat'?(h?0.3:0.7):m.k==='loc'?1.1:0.2);}if(st.mutagen){s+=f*KB.mutagen[st.mutagen].w;}};
  // Tuần, Triệt: cát hung trong cung đều giảm (旬空/截空 減力)
- const tt=(tuanP().includes(brI(i))||hasA(i,'截路')||hasA(i,'旬空'))?0.75:1;
+ const tt=(tuanP().includes(brI(i))||trietP().includes(brI(i))||hasA(i,'截路')||hasA(i,'旬空'))?0.75:1;
  stars(p).forEach(st=>add(st,tt));
  // Vô chính diệu mượn chính tinh cung đối; cộng với phần chiếu 0,35 ở dưới thành khoảng 0,65
  if(!p.majorStars.length)stars(S.zh.palaces[(i+6)%12]).filter(x=>x.type==='major').forEach(st=>add(st,raw?0.6:0.3));
@@ -1930,7 +1931,7 @@ function render(){
    const q=v.palaces[i],ci=CHI.indexOf(p.earthlyBranch);
    if(ci>=0){const tt=npThaiTue(i),nh=npNhiHop(i),gp=npGiap(i);pals[ci]={chiIdx:ci,chiVi:q.earthlyBranch,canVi:q.heavenlyStem,name:q.name,isMenh:i===S.menh,isThan:i===S.than,decadal:p.decadal?`${p.decadal.range[0]}–${p.decadal.range[1]}`:'',changsheng:q.changsheng12||'',thaiTueSao:tt.sao,thaiTueGrp:tt.grp.ten,nhiHopChi:brI(nh),nhiHopName:v.palaces[nh].name,hasTuan:npHasTuan(i),hasTriet:npHasTriet(i),giap:[...gp.cat.map(x=>x[0]),...gp.hung.map(x=>x[0])],majorStars:p.majorStars.map((s,j)=>({name:q.majorStars[j].name,brightness:s.brightness?(BRV[s.brightness]||''):'',mutagen:s.mutagen?('Hóa '+HK[MUT.indexOf(s.mutagen)]):''})),minorStars:p.minorStars.map((s,j)=>({name:q.minorStars[j].name}))};}
   });
-  localStorage.setItem('tuvi.bridge3d',JSON.stringify({name:o.name||'',gender:o.g==='女'?'nu':'nam',lunarYear:L.year,solarYear:S.solar.y,canChiYear:S.cc.y,napAm:CM.na,cuc:v.fiveElementsClass,palaces:pals}));
+  localStorage.setItem('tuvi.bridge3d',JSON.stringify({name:o.name||'',gender:o.g==='女'?'nu':'nam',lunarYear:L.year,solarYear:S.solar.y,canChiYear:S.cc.y,napAm:CM.na,cuc:v.fiveElementsClass,palaces:pals,tamTieu:npTamTieuData()}));
  }catch(e){}
 }
 function fitZ(){const cb=$('.chartbox');if(!cb)return;cb.style.setProperty('--z',1);const w=cb.parentElement.clientWidth;const z=$('#chart').hidden?1:Math.min(1,w/684);cb.style.setProperty('--z',z.toFixed(3))}
@@ -1941,7 +1942,7 @@ function drawTT(){const ov=$('#ovl');if(!ov)return;ov.innerHTML='';if(!S||$('#ch
   ov.insertAdjacentHTML('beforeend',`<div class="tt" style="left:${(x-box.left)/zf}px;top:${(y-box.top)/zf}px">${t}</div>`)};
  const pal=n=>S.zh.palaces.map((p,i)=>p.adjectiveStars.some(s=>s.name===n)?i:-1).filter(i=>i>=0);
  const tu=tuanP().map(b=>S.zh.palaces.findIndex(p=>CHI.indexOf(p.earthlyBranch)===b));if(tu.every(i=>i>=0))lab(tu[0],tu[1],'Tuần');
- const tr=[...pal('截路'),...pal('空亡')];const u=[...new Set(tr)];if(u.length===2)lab(u[0],u[1],'Triệt');else if(u.length===1){const el=rc(u[0]);if(el)ov.insertAdjacentHTML('beforeend',`<div class="tt" style="left:${(el.left-box.left+el.width/2)/zf}px;top:${(el.top-box.top+8)/zf}px">Triệt</div>`)}}
+ const tr=trietP().map(b=>S.zh.palaces.findIndex(p=>CHI.indexOf(p.earthlyBranch)===b));if(tr.every(i=>i>=0))lab(tr[0],tr[1],'Triệt');}
 function drawOv(){
  drawTT();
  const svg=$('#ov'),zf=parseFloat(getComputedStyle($('.chartbox')).getPropertyValue('--z'))||1,box0=$('#chart').getBoundingClientRect(),box={left:box0.left,top:box0.top};if(!S)return;
@@ -2002,7 +2003,7 @@ function tt3Eval(H){const L=KB.tt3r||[];if(!H||!L.length)return null;const z=S.z
   if(d.luuhoa){const n=H.z.yearly.mutagen[MUT.indexOf(d.luuhoa)],j=S.starAt[n];return j!=null&&pos(i,d.o).includes(j)}
   if(d.chinhtinh)return (z.palaces[i].majorStars.length>0)===(d.chinhtinh==='co');
   if(d.chinhtinh_sang){const m=z.palaces[i].majorStars;return d.chinhtinh_sang==='mv'?m.length>0&&m.every(x=>['庙','旺'].includes(x.brightness)):m.some(x=>x.brightness==='陷')}
-  if(d.tuan)return tuanP().includes(brI(i))||hasA(i,'旬空');if(d.triet)return hasA(i,'截路')||hasA(i,'空亡');
+  if(d.tuan)return tuanP().includes(brI(i))||hasA(i,'旬空');if(d.triet)return trietP().includes(brI(i))||hasA(i,'截路')||hasA(i,'空亡');
   if(d.cungten)return z.palaces[i].name===d.cungten;if(d.chi)return z.palaces[i].earthlyBranch===d.chi;
   if(d.tuoi_min!=null)return age>=d.tuoi_min;if(d.tuoi_max!=null)return age<=d.tuoi_max;if(d.gioi)return (z.gender==='男')===(d.gioi==='nam');
   if(d.can_sinh)return d.can_sinh.includes(z.chineseDate[0]);if(d.chi_sinh)return d.chi_sinh.includes(z.chineseDate[1]);
@@ -2524,6 +2525,116 @@ function npTenYears(H){
  return `<div class="scroll"><table><thead><tr><th>Năm / Tuổi</th><th>Lưu Niên</th><th>Tiểu Hạn</th><th>LN Đại Hạn</th><th>Mức năm</th><th>Dấu hiệu Nam Phái &amp; Tứ Hóa</th></tr></thead><tbody>${rows}</tbody></table></div>
  <p class="muted" style="font-size:12.5px;margin:.4em 0 0">Mẹo: Bấm trực tiếp vào bất kỳ <b>năm</b> nào trong bảng để chuyển toàn bộ lá số và sao lưu sang xem năm đó (mốc ngày 15/06 dương lịch).</p>`;
 }
+function npPhuTinhGroups(){
+ const z=S.zh,v=S.vi,M=S.menh,T=S.than,sfM=sanfang(M),pn=i=>i!=null&&i>=0?v.palaces[i].name:'—';
+ const where=n=>{const i=S.starAt[n];return i!=null?`${V(n)} (${pn(i)}${sfM.includes(i)?' ★':''})`:null};
+ const listOf=ns=>ns.map(where).filter(Boolean).join(' · ')||'không có';
+ const lucCat=['左辅','右弼','文昌','文曲','天魁','天钺'];
+ const catInM=lucCat.filter(n=>hasIn(sfM,n)).length;
+ const lucSat=['擎羊','陀罗','火星','铃星','地空','地劫'];
+ const satCount=z.palaces.map((_,i)=>({i,n:lucSat.filter(s=>has(i,s)).length})).sort((a,b)=>b.n-a.n);
+ const maxSat=satCount[0];
+ const locAt=S.starAt['禄存'],hLocAt=mutAt('禄'),maAt=S.starAt['天马'];
+ const locNotes=[];
+ if(locAt!=null&&hLocAt>=0&&(locAt===hLocAt||sanfang(locAt).includes(hLocAt)))locNotes.push('<b>Song Lộc hội</b> (Lộc Tồn & Hóa Lộc tương hội)');
+ if(maAt!=null&&(locAt===maAt||locAt===(maAt+6)%12||hLocAt===maAt||hLocAt===(maAt+6)%12))locNotes.push('<b>Lộc Mã giao trì</b>');
+ if((locAt!=null&&(khongVong(locAt)||has(locAt,'地空')||has(locAt,'地劫')))||(hLocAt>=0&&(khongVong(hLocAt)||has(hLocAt,'地空')||has(hLocAt,'地劫'))))locNotes.push('<b>Lộc gặp Không Vong / Không Kiếp</b> (dễ đến rồi đi, cần kỷ luật giữ của)');
+ const daoChinh=['红鸾','天喜'].map(where).filter(Boolean),daoCam=['咸池','天姚'].map(where).filter(Boolean);
+ const mdI=z.palaces.findIndex(p=>p.changsheng12==='沐浴');
+ const quyNhan=['恩光','天贵','天官','天福','解神','天德','月德'].filter(n=>S.starAt[n]!=null);
+ const khoaGiap=['龙池','凤阁','三台','八座','台辅','封诰'].filter(n=>S.starAt[n]!=null);
+ return `<div class="cols">
+  <div class="gc cat"><div class="k">1. Lục Cát (Tả Hữu · Xương Khúc · Khôi Việt)</div>
+   <p style="margin:.3em 0">${esc(listOf(lucCat))}</p>
+   <p class="muted" style="font-size:13px;margin:0">Có <b>${catInM}/6</b> cát tinh hội tam phương Mệnh (dấu ★). ${catInM>=3?'Trợ lực quý nhân và văn chương khá dày.':catInM===0?'Tam phương Mệnh không có Lục Cát — thiên về tự lập, dựa vào chính tinh và đại hạn.':'Mức trợ lực vừa phải.'}</p></div>
+  <div class="gc ${maxSat.n>=3?'hung':'trung'}"><div class="k">2. Lục Sát (Kình Đà · Hỏa Linh · Không Kiếp)</div>
+   <p style="margin:.3em 0">${esc(listOf(lucSat))}</p>
+   <p class="muted" style="font-size:13px;margin:0">Tập trung nhiều nhất tại cung <b>${esc(pn(maxSat.i))}</b> (${maxSat.n} sát tinh)${maxSat.n>=3?' — điểm tụ sát rõ nhất trên lá số, cần lưu tâm khi vận hạn đi qua.':'.'}</p></div>
+  <div class="gc"><div class="k">3. Tài Khí (Lộc Tồn · Hóa Lộc · Thiên Mã)</div>
+   <p style="margin:.3em 0">Lộc Tồn: <b>${esc(pn(locAt))}</b> · Hóa Lộc: <b>${esc(pn(hLocAt))}</b> · Thiên Mã: <b>${esc(pn(maAt))}</b>.</p>
+   <p class="muted" style="font-size:13px;margin:0">${locNotes.length?locNotes.join('; ')+'.':'Tài khí phân tán đều, tích lũy bền qua công việc và đại hạn.'}</p></div>
+  <div class="gc"><div class="k">4. Ngũ Đào Hoa (Loan · Hỷ · Đào · Riêu · Mộc Dục)</div>
+   <p style="margin:.3em 0"><b>Chính duyên:</b> ${esc(daoChinh.join(' · ')||'—')}<br><b>Cảm tính / nghệ thuật:</b> ${esc(daoCam.join(' · ')||'—')}${mdI>=0?` · Mộc Dục (${esc(pn(mdI))})`:''}.</p>
+   <p class="muted" style="font-size:13px;margin:0">Nam phái phân biệt Loan–Hỷ (duyên chính, hỷ sự) với Hàm Trì–Thiên Riêu (duyên nghệ thuật, dễ thị phi nếu gặp sát Kỵ).</p></div>
+  <div class="gc"><div class="k">5. Phúc Thiện &amp; Quý Nhân Cứu Giải</div>
+   <p style="margin:.3em 0">${esc(listOf(quyNhan))}</p>
+   <p class="muted" style="font-size:13px;margin:0">Các cung có dấu ★ mang phúc khí cứu giải tự nhiên về Mệnh.</p></div>
+  <div class="gc"><div class="k">6. Khoa Giáp &amp; Địa Vị</div>
+   <p style="margin:.3em 0">${esc(listOf(khoaGiap))}</p>
+   <p class="muted" style="font-size:13px;margin:0">Hỗ trợ thi cử, bằng cấp, phong thái và thăng tiến bậc thang.</p></div>
+ </div>`;
+}
+function npDualSchoolMatrix(){
+ const z=S.zh,v=S.vi,M=S.menh;
+ const raw=z.palaces.map((_,k)=>score(k)),avg=raw.reduce((a,b)=>a+b,0)/12,sd=Math.sqrt(raw.reduce((a,b)=>a+(b-avg)**2,0)/12)||1;
+ const bKy=S.starAt[S.sih[z.chineseDate[0]][3]],bLoc=S.starAt[S.sih[z.chineseDate[0]][0]];
+ const inc=z.palaces.map(()=>({ky:0,loc:0,self:[]}));
+ for(let j=0;j<12;j++){
+  const fl=flights(j);
+  if(fl[0].to!=null&&fl[0].to!==j)inc[fl[0].to].loc++;
+  if(fl[3].to!=null&&fl[3].to!==j)inc[fl[3].to].ky++;
+  fl.forEach(f=>{if(f.to===j&&(f.k===0||f.k===3))inc[j].self.push(f.k===0?'Tự Lộc':'Tự Kỵ')});
+ }
+ if(bKy!=null)inc[bKy].ky++;
+ if(bLoc!=null)inc[bLoc].loc++;
+ const ord=[];for(let k=0;k<12;k++)ord.push((M-k+12)%12);
+ const rows=ord.map(i=>{
+  const d=raw[i]-avg,namLv=d>sd*0.45?1:d<-sd*0.45?-1:0;
+  const bacLv=(inc[i].ky>=3||(inc[i].ky>=2&&inc[i].self.includes('Tự Kỵ')))?-1:(inc[i].loc>=2&&inc[i].ky<=1)?1:0;
+  let cmp=['Trung tính','--muted','Hai phái đều ở mức vừa.'];
+  if(namLv===1&&bacLv===1)cmp=['Đồng thuận Cát','--loc','Điểm tựa vững nhất của lá số: cả Tam Hợp lẫn Phi Tinh đều đẹp.'];
+  else if(namLv===-1&&bacLv===-1)cmp=['Đồng thuận Cần Giữ','--seal','Điểm cần lưu tâm nhất: cả Tam Hợp yếu lẫn Phi Tinh tụ Kỵ.'];
+  else if(namLv===1&&bacLv===-1)cmp=['Chênh lệch (Nam tốt / Bắc Kỵ)','--quyen','Bề ngoài/nền sao tốt nhưng Phi Tinh dồn Kỵ: hay phải gánh vác, lao tâm.'];
+  else if(namLv===-1&&bacLv===1)cmp=['Chênh lệch (Nam yếu / Bắc Lộc)','--khoa','Nền sao có áp lực nhưng dòng Lộc chảy về: nỗ lực vẫn gặt được quả.'];
+  else if(namLv===1)cmp=['Nghiêng Cát (Nam phái)','--loc','Chính tinh & tam phương tốt.'];
+  else if(bacLv===-1)cmp=['Nghiêng Kỵ (Bắc phái)','--seal','Phi tinh có nhiều Kỵ nhập.'];
+  return `<tr><td><b>${esc(v.palaces[i].name)}</b> <span class="muted">(${esc(v.palaces[i].earthlyBranch)})</span></td><td><b style="color:var(${namLv>0?'--loc':namLv<0?'--seal':'--plum'})">${namLv>0?'Mạnh':namLv<0?'Yếu':'Vừa'}</b> <span class="muted">(${raw[i].toFixed(1)})</span></td><td>${inc[i].loc} Lộc · ${inc[i].ky} Kỵ${inc[i].self.length?' · '+inc[i].self.join(', '):''}</td><td><b style="color:var(${cmp[1]})">${cmp[0]}</b><br><span class="muted" style="font-size:12px">${cmp[2]}</span></td></tr>`;
+ }).join('');
+ return `<div class="scroll"><table><thead><tr><th>Cung</th><th>Nam Phái (Tam Hợp)</th><th>Bắc Phái (Phi Tinh)</th><th>Đối chiếu 2 trường phái</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function npTamTieuData(){
+ const z=S.zh,v=S.vi,iTat=pN('疾厄');if(iTat<0)return null;
+ const borrowed=!z.palaces[iTat].majorStars.length,src=borrowed?(iTat+6)%12:iTat;
+ const MAP={
+  '太阳':['upper','Đầu, mắt, huyết áp, tim mạch'],
+  '武曲':['upper','Phổi, đường hô hấp, chấn thương kim loại'],
+  '七杀':['upper','Phổi, hô hấp, va chạm ngoại thương'],
+  '廉贞':['upper','Tim, huyết khí, viêm nhiệt'],
+  '火星':['upper','Hỏa nhiệt, tim mạch, nóng trong'],
+  '擎羊':['upper','Đầu phong, va chạm, phẫu thuật'],
+  '紫微':['middle','Tỳ vị, hệ tiêu hóa'],
+  '天府':['middle','Tỳ vị, trung tiêu'],
+  '天机':['middle','Gan, hệ thần kinh, mất ngủ, tay chân'],
+  '巨门':['middle','Tiêu hóa, dạ dày, đường ruột, miệng'],
+  '天梁':['middle','Dạ dày, tỳ vị, tim'],
+  '贪狼':['middle','Gan mật và hệ thận/sinh dục'],
+  '铃星':['middle','Uất khí, thần kinh căng thẳng'],
+  '天同':['lower','Thận, bàng quang, tiết niệu'],
+  '太阴':['lower','Thận, nội tiết, âm hư'],
+  '破军':['lower','Thận, tiết niệu, huyết khí'],
+  '天相':['lower','Da, thủy khí, tiết niệu'],
+  '陀罗':['lower','Xương khớp, chứng kéo dài khó dứt'],
+  '地空':['lower','Khí huyết thất thường, suy nhược'],
+  '地劫':['lower','Khí huyết thất thường, tổn hao thể lực']
+ };
+ const zones={upper:[],middle:[],lower:[]};
+ const addList=(arr,w,note)=>arr.forEach(s=>{const m=MAP[s.name];if(m)zones[m[0]].push({star:V(s.name)+(note||''),desc:m[1],w})});
+ addList(z.palaces[src].majorStars,2,borrowed?' (mượn Phụ Mẫu)':'');
+ addList(z.palaces[iTat].minorStars,1,'');
+ const sums={upper:zones.upper.reduce((a,x)=>a+x.w,0),middle:zones.middle.reduce((a,x)=>a+x.w,0),lower:zones.lower.reduce((a,x)=>a+x.w,0)};
+ const primary=Object.entries(sums).sort((a,b)=>b[1]-a[1])[0][0];
+ return {tatName:v.palaces[iTat].name,tatChi:v.palaces[iTat].earthlyBranch,borrowed,zones,sums,primary};
+}
+function npTamTieuHtml(){
+ const d=npTamTieuData();if(!d)return '';
+ const Z=[['upper','Thượng Tiêu (Đầu · Mắt · Tim · Phổi)'],['middle','Trung Tiêu (Gan · Tỳ Vị · Dạ dày · Thần kinh)'],['lower','Hạ Tiêu (Thận · Tiết niệu · Nội tiết · Xương khớp)']];
+ return `<div class="cols">${Z.map(([k,title])=>{
+  const arr=d.zones[k],isPri=d.primary===k&&d.sums[k]>0;
+  return `<div class="gc ${isPri?'hung':arr.length?'trung':''}"><div class="k">${esc(title)}${isPri?' · Trọng tâm cung Tật':''}</div>
+   ${arr.length?`<ul class="cdl">${arr.map(x=>`<li><b>${esc(x.star)}:</b> ${esc(x.desc)}</li>`).join('')}</ul>`:'<p class="muted" style="margin:.3em 0">Không có sao chính/phụ trọng yếu rơi vào vùng này.</p>'}</div>`;
+ }).join('')}</div>
+ <p class="note">Ánh xạ tạng phủ theo quy ước cổ thư cung Tật Ách (${esc(d.tatChi)}${d.borrowed?', mượn chính tinh cung Phụ Mẫu':''}) và đã đồng bộ sang mô hình <b>Nhân Thể 3D</b> (bấm nút <b>✦ Thiên Bàn 3D</b> ở trên để xem vùng Tam Tiêu phát sáng trực tiếp). Chỉ để tham khảo nghiên cứu văn hóa, không thay thế chẩn đoán y khoa.</p>`;
+}
 function renderNP(H){
  const z=S.zh,v=S.vi,M=S.menh,T=S.than,cm=cucMenh(z),meH=cm.na.split(' ').pop();
  const mBr=brI(M),tBr=brI(T),mChiH=NP_CHI_H[mBr],mThH=NP_TH_CUC[mBr%4];
@@ -2735,7 +2846,17 @@ function renderNP(H){
  ${npGenderAnalysis()}
 
  <h3 style="margin-top:20px">9. Diễn biến 10 năm trong Đại Hạn hiện tại</h3>
- ${npTenYears(H)}`;
+ ${npTenYears(H)}
+
+ <h3 style="margin-top:20px">10. Hệ thống 6 bộ Phụ Tinh cốt lõi Nam Phái</h3>
+ ${npPhuTinhGroups()}
+
+ <h3 style="margin-top:20px">11. Ma trận Đối chiếu Nam Phái (Tam Hợp) ↔ Bắc Phái (Phi Tinh) trên 12 cung</h3>
+ <p class="muted">So sánh song song hai hệ thống để nhận diện ngay vùng <b>Đồng thuận Cát</b> (vững chắc nhất), <b>Đồng thuận Cần Giữ</b> và vùng <b>Chênh lệch giữa hai trường phái</b>.</p>
+ ${npDualSchoolMatrix()}
+
+ <h3 style="margin-top:20px">12. Ánh xạ Tật Ách ↔ Tam Tiêu (Thượng · Trung · Hạ Tiêu) &amp; Nhân Thể 3D</h3>
+ ${npTamTieuHtml()}`;
 }
 function renderDB(){
  const o=S.o,[hh,mm]=o.tm.split(':').map(Number),rows=[];
@@ -3075,6 +3196,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v43 (chuẩn hóa Triệt 2 cung · Phụ tinh Nam Phái · Đối chiếu Nam–Bắc Phái · Tật Ách Tam Tiêu 3D):</b> Khắc phục lỗi thư viện <code>iztro</code> chỉ đánh dấu 1 cung cho Triệt Lộ: nay <code>trietP()</code> an đủ cả 2 cung Triệt (Giáp Kỷ Thân Dậu, Ất Canh Ngọ Mùi, Bính Tân Thìn Tỵ, Đinh Nhâm Dần Mão, Mậu Quý Tý Sửu), nhãn <b>Triệt</b> luôn nằm đúng ranh giới 2 cung như Tuần và được tính đồng nhất trong <code>khongVong()</code>, <code>score()</code>, <code>tt3Eval()</code>. Bổ sung 3 mục mới trong tab Nam phái chuyên sâu: (10) Phân tích 6 bộ Phụ tinh cốt lõi; (11) Ma trận Đối chiếu Nam Phái ↔ Bắc Phái trên 12 cung; (12) Ánh xạ cung Tật Ách sang 3 vùng Tam Tiêu (Thượng – Trung – Hạ Tiêu) và đồng bộ thẳng lên mô hình Nhân Thể 3D (<code>3d.html</code>).</p>
   <p><b>Bản v42 (Nam phái chuyên sâu, đợt ba &amp; đồng bộ 3D):</b> Thêm <b>Bảng 10 năm liên tiếp trong Đại Hạn hiện tại</b> (Lưu Niên, Tiểu Hạn, LN Đại Hạn phép Việt Nam, Song Lộc / Điệp Kỵ / Song Tang Hổ / Lưu Lộc Mã / Lưu Hồng Loan, bấm vào năm để chuyển lá số trực tiếp); thêm mục <b>Luận chuyên biệt Nam Mệnh / Nữ Mệnh</b> theo Nam phái; đồng bộ lớp Nam phái (Vòng Thái Tuế, Nhị Hợp, Tuần/Triệt, Giáp cung) sang không gian <b>Thiên Bàn 3D</b> (<code>3d.html</code>) kèm tia nối Nhị Hợp phát sáng trên mặt đĩa 3D.</p>
   <p><b>Bản v41 (Nam phái chuyên sâu, đợt hai):</b> Thêm <b>Lưu Thiên Khốc</b> (<code>L.Thiên Khốc</code>) và <b>Lưu Thiên Hư</b> (<code>L.Thiên Hư</code>) lên ô lá số Việt Nam; bổ sung 10 cách cục Nam phái &amp; Toàn Thư vào bộ phát hiện <code>GE</code> (Dương Lương Xương Lộc, Tử Phủ Vũ Tướng, Tứ Linh, Tam Minh Đào Hồng Hỷ, Mã Khốc Khách, Vô Chính Diệu đắc Tam Không, Nhật Nguyệt phản bối, Linh Xương Đà Vũ, Đào Hồng Không Kiếp, Mệnh Không Thân Kiếp); thêm thẻ <b>Tóm tắt Bản Mệnh Nam Phái</b> và mục <b>7. Luận 6 Trục Đối Xung (Lục Tuyến)</b> trong tab Nam phái chuyên sâu; thêm dấu hiệu vận hạn Nam phái (Lưu Thái Tuế trùng/xung Mệnh, Song Tang – Song Hổ, Song Khốc – Song Hư, Lưu Lộc Mã giao trì, Lưu Mã Khốc Khách, Lưu Đào Hồng Hỷ) vào tab Vận hạn.</p>
   <p><b>Bản v40 (Nam phái chuyên sâu):</b> Thêm tab <b>Nam phái chuyên sâu</b> gồm 6 trụ cột của hệ Tam Hợp &amp; Tử Vi Việt Nam (Thái Thứ Lang, cụ Thiên Lương): (1) Tam Tài Thiên Thời – Địa Lợi – Nhân Hòa &amp; sinh khắc Ngũ Hành 3 tầng (Bản Mệnh ↔ Cung Mệnh / Tam Hợp Cục / Cục / Chính tinh thủ Mệnh) kèm sinh ngày–đêm; (2) Tứ Bộ Vòng Thái Tuế (Tuế Hổ Phù, Tang Tuế Điếu, Âm Long Trực, Dương Tử Phúc), Tứ Linh, Thiên Không vòng Thái Tuế; (3) Hệ trục 4 bộ tinh hệ &amp; chuyển pha Mệnh → Thân, luận Vô Chính Diệu (Tam Không/Nhị Không, Nhật Nguyệt chiếu, sát đắc địa), Tuần–Triệt tiền/hậu vận và cơ chế chế hóa sát tinh; (4) Nhị Hợp (Lục Hợp) và quét 16 bộ Giáp cung cho Mệnh, Thân và cả 12 cung; (5) 6 vị trí trọng yếu Vòng Tràng Sinh và thế đứng Lộc Tồn; (6) Bảng Đại Hạn 10 năm Nam Phái (Thái Tuế, Địa lợi, Trúc La Sát–Phá–Tham, Tuần/Triệt). Đồng thời gắn thêm góc nhìn Nam Phái (Thái Tuế, Nhị Hợp, Giáp cung) vào khung luận từng cung và phần luận Đại Hạn.</p>
