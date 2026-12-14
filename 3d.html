@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Thiên Bàn &amp; Nhân Thể 3D — Tử Vi Đẩu Số</title>
+<meta name="author" content="Dương Tam Trường Đạo Trưởng">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif:wght@600;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg0:#050811;
+  --bg1:#0b1222;
+  --panel:rgba(13,18,32,0.78);
+  --panel-border:rgba(148,163,184,0.18);
+  --ink:#e8eefc;
+  --muted:#94a3b8;
+  --accent:#38bdf8;
+  --accent-soft:rgba(56,189,248,0.18);
+  --accent-glow:rgba(56,189,248,0.45);
+  --hz:"Noto Serif TC","Songti TC","PMingLiU",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%;overflow:hidden;background:radial-gradient(circle at 60% 45%,#101930 0%,#080c17 55%,#04060d 100%);color:var(--ink);font:13.5px/1.45 "Be Vietnam Pro",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#canvas-wrap{position:fixed;inset:0;z-index:1;cursor:grab}
+#canvas-wrap:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+
+/* Top HUD bar */
+.topbar{position:fixed;top:14px;left:16px;right:16px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.topbar > *{pointer-events:auto}
+.top-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-btn{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(15,23,42,0.78);border:1px solid var(--panel-border);color:var(--ink);text-decoration:none;font-size:12.5px;font-weight:600;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;transition:all .18s ease}
+.pill-btn:hover{border-color:var(--accent);background:rgba(20,30,52,0.92);box-shadow:0 0 16px var(--accent-soft)}
+.pill-btn.active{border-color:var(--accent);background:var(--accent-soft);color:#fff;box-shadow:0 0 16px var(--accent-soft)}
+.pill-status{padding:7px 16px;border-radius:999px;background:rgba(13,18,32,0.82);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);color:#f1f5f9;font-size:12.5px;font-weight:600;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 22%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:44vw;display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);flex:none}
+.top-right{display:flex;align-items:center;gap:8px}
+
+/* Floating Left Glassmorphic Control Panel */
+.panel{position:fixed;top:62px;left:16px;z-index:20;width:348px;max-width:calc(100vw - 32px);max-height:calc(100vh - 134px);overflow-y:auto;background:var(--panel);border:1px solid var(--panel-border);border-radius:16px;padding:14px 15px 15px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,0.55),inset 0 1px 0 rgba(255,255,255,0.06);transition:transform .26s cubic-bezier(.22,1,.36,1),opacity .22s ease}
+.panel.collapsed{transform:translateX(-380px);opacity:0;pointer-events:none}
+.panel::-webkit-scrollbar{width:5px}
+.panel::-webkit-scrollbar-thumb{background:rgba(148,163,184,0.28);border-radius:99px}
+
+.p-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:11px;border-bottom:1px solid rgba(148,163,184,0.14);margin-bottom:12px}
+.p-title{display:flex;align-items:center;gap:9px}
+.p-icon{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent);font-size:15px;box-shadow:0 0 16px var(--accent-soft)}
+.p-title h1{font:700 14.5px/1.2 "Be Vietnam Pro",sans-serif;color:#fff}
+.p-title p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.close-btn{width:28px;height:28px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center;font-size:16px;transition:all .15s}
+.close-btn:hover{background:rgba(255,255,255,0.07);color:#fff;border-color:rgba(255,255,255,0.12)}
+
+.sec{margin-bottom:13px}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.sec-lbl{font-size:11.5px;font-weight:600;color:#cbd5e1;letter-spacing:.01em}
+.sec-sub{font-size:11px;font-weight:600;color:var(--accent)}
+
+/* Gender Toggle */
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg2 button{padding:8px 10px;border-radius:10px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.55);color:#cbd5e1;font:600 12.5px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .18s ease}
+.seg2 button:hover{border-color:rgba(148,163,184,0.45);color:#fff}
+.seg2 button.active{background:color-mix(in srgb,var(--accent) 20%,rgba(15,23,42,0.8));border-color:var(--accent);color:#fff;box-shadow:0 0 18px var(--accent-soft),inset 0 0 12px color-mix(in srgb,var(--accent) 18%,transparent)}
+
+/* Year + 60 Hoa Giap selector */
+.yr-inline{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted)}
+.yr-inline input{width:68px;padding:3px 7px;border-radius:7px;border:1px solid rgba(148,163,184,0.24);background:rgba(15,23,42,0.75);color:#fbbf24;font:700 12px/1.3 "Be Vietnam Pro",sans-serif;text-align:center;outline:none}
+.yr-inline input:focus{border-color:var(--accent)}
+.hg-row{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;margin-bottom:9px}
+.hg-nav{border-radius:9px;border:1px solid rgba(148,163,184,0.2);background:rgba(15,23,42,0.65);color:#cbd5e1;font-size:15px;cursor:pointer;display:grid;place-items:center;transition:all .15s}
+.hg-nav:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft)}
+.hg-select{width:100%;padding:7px 9px;border-radius:9px;border:1px solid rgba(148,163,184,0.24);background:rgba(15,23,42,0.88);color:#f8fafc;font:600 12.5px/1.3 "Be Vietnam Pro",sans-serif;outline:none;cursor:pointer}
+.hg-select:focus{border-color:var(--accent)}
+.hg-select option{background:#0f172a;color:#f8fafc}
+
+/* 12 Dia Chi Grid */
+.chi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.chi-btn{padding:6px 2px;border-radius:8px;border:1px solid rgba(148,163,184,0.17);background:rgba(15,23,42,0.5);color:#cbd5e1;font:600 12px/1.15 "Be Vietnam Pro",sans-serif;cursor:pointer;text-align:center;transition:all .16s ease}
+.chi-btn:hover{border-color:rgba(148,163,184,0.45);color:#fff;background:rgba(30,41,59,0.7)}
+.chi-btn.active{background:var(--accent);border-color:var(--accent);color:#04101d;font-weight:700;box-shadow:0 0 16px var(--accent-glow)}
+
+/* Info Card */
+.info-box{border-radius:12px;border:1px solid rgba(148,163,184,0.16);background:rgba(8,13,25,0.66);padding:11px 12px;margin-bottom:12px}
+.na-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:9px;border-bottom:1px solid rgba(148,163,184,0.12);margin-bottom:9px}
+.na-k{font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.na-v{font:700 13.5px/1.25 "Be Vietnam Pro",sans-serif;color:#fff}
+.hanh-badge{padding:4px 9px;border-radius:7px;font:700 11px/1 "Be Vietnam Pro",sans-serif;color:#fff;background:color-mix(in srgb,var(--accent) 28%,rgba(15,23,42,0.85));border:1px solid var(--accent);box-shadow:0 0 14px var(--accent-soft);white-space:nowrap}
+.ad-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ad-k{font-size:10.5px;color:var(--muted);margin-bottom:2px}
+.ad-v{font:700 12.5px/1.25 "Be Vietnam Pro",sans-serif;color:#f8fafc;display:flex;align-items:center;gap:5px}
+.bright-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.bright-dot.high{background:#fde047;box-shadow:0 0 10px #fde047}
+.bright-dot.soft{background:#94a3b8;box-shadow:0 0 6px #94a3b8}
+.ad-note{font-size:10px;color:#7e8da6;line-height:1.35}
+
+/* Auto Rotate Action Button */
+.spin-btn{width:100%;padding:9px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--accent) 45%,rgba(148,163,184,0.22));background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 18%,rgba(15,23,42,0.85)),rgba(15,23,42,0.9));color:#f8fafc;font:600 12.5px/1.2 "Be Vietnam Pro",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .18s ease}
+.spin-btn:hover{border-color:var(--accent);box-shadow:0 0 20px var(--accent-soft)}
+.spin-btn.running{background:var(--accent);color:#04101d;border-color:var(--accent);font-weight:700;box-shadow:0 0 22px var(--accent-glow)}
+.spin-icon{display:inline-block;transition:transform .3s}
+.spin-btn.running .spin-icon{animation:spin360 1.8s linear infinite}
+@keyframes spin360{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+/* Synced Chart Section */
+.sync-card{margin-top:11px;padding:10px 11px;border-radius:11px;border:1px dashed color-mix(in srgb,var(--accent) 40%,rgba(148,163,184,0.25));background:rgba(15,23,42,0.52)}
+.sync-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.sync-title{font-size:11.5px;font-weight:700;color:#e2e8f0}
+.sync-meta{font-size:11px;color:var(--muted);line-height:1.4}
+.sync-toggle{margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;color:#cbd5e1;cursor:pointer}
+.sync-toggle input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer}
+
+/* Palace Floating Info (Right side when chart synced or clicking Chi) */
+.palace-hud{position:fixed;top:62px;right:16px;z-index:18;width:255px;max-width:calc(100vw - 32px);background:rgba(13,18,32,0.76);border:1px solid var(--panel-border);border-radius:14px;padding:12px 13px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(0,0,0,0.45);transition:opacity .2s ease}
+.palace-hud[hidden]{display:none}
+.ph-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.ph-name{font:700 13.5px/1.2 "Noto Serif",serif;color:#fff}
+.ph-chi{font-size:11.5px;font-weight:700;color:var(--accent);padding:2px 7px;border-radius:6px;background:var(--accent-soft)}
+.ph-stars{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.ph-star{font-size:11.5px;font-weight:600;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.1);color:#f1f5f9}
+.ph-star.maj{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--accent-soft);color:#fff}
+.ph-sub{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.4}
+
+/* Bottom Floating Camera & Layer Dock */
+.dock{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:5px;padding:6px 8px;border-radius:999px;background:rgba(13,18,32,0.82);border:1px solid var(--panel-border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 38px rgba(0,0,0,0.55);max-width:calc(100vw - 20px);overflow-x:auto}
+.dock::-webkit-scrollbar{display:none}
+.dock-btn{padding:7px 12px;border-radius:999px;border:1px solid transparent;background:transparent;color:#cbd5e1;font:600 12px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:all .16s ease}
+.dock-btn:hover{color:#fff;background:rgba(255,255,255,0.07)}
+.dock-btn.active{background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 65%,transparent);color:#fff;box-shadow:0 0 14px var(--accent-soft)}
+.dock-sep{width:1px;height:18px;background:rgba(148,163,184,0.22);margin:0 3px;flex:none}
+
+/* Hover Tooltip on 3D Thiên Bàn */
+.disc-tip{position:fixed;z-index:30;pointer-events:none;padding:7px 11px;border-radius:10px;background:rgba(10,15,28,0.9);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 10px 26px rgba(0,0,0,0.55),0 0 16px var(--accent-soft);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:translate(14px,-115%);white-space:nowrap}
+.disc-tip .dt-t{font:700 12.5px/1.2 "Be Vietnam Pro",sans-serif;color:#fff}
+.disc-tip .dt-s{font-size:11px;color:var(--accent);margin-top:2px}
+.disc-tip .dt-h{font-size:10px;color:#94a3b8;margin-top:2px}
+
+/* Fallback error banner */
+#err-box{position:fixed;inset:0;z-index:100;display:none;place-items:center;background:rgba(5,8,17,0.92);padding:24px;text-align:center}
+#err-box .box{max-width:440px;background:#111827;border:1px solid rgba(248,113,113,0.4);border-radius:16px;padding:22px}
+#err-box h2{font-size:17px;color:#fca5a5;margin-bottom:8px}
+#err-box p{font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px}
+
+/* Mobile tweaks */
+@media(max-width:768px){
+  .pill-status{display:none}
+  .panel{top:56px;left:10px;width:calc(100vw - 20px);max-height:48vh}
+  .palace-hud{display:none!important}
+  .dock{bottom:10px;padding:5px 6px}
+  .dock-btn{padding:6px 10px;font-size:11.5px}
+}
+</style>
+</head>
+<body>
+
+<div id="canvas-wrap" aria-label="Không gian 3D Thiên Bàn và Nhân Thể"></div>
+
+<!-- Top Bar -->
+<header class="topbar">
+  <div class="top-left">
+    <a class="pill-btn" href="index.html" title="Quay về trang lập lá số Tử Vi 2D">← Lá số 2D</a>
+    <button class="pill-btn" id="btn-open-panel" type="button" hidden>☰ Bảng Bản Mệnh</button>
+  </div>
+  <div class="pill-status" id="top-status">
+    <span class="status-dot"></span>
+    <span id="top-status-txt">Bính Ngọ (Thiên Hà Thủy) • Dương Nam: Rất sáng</span>
+  </div>
+  <div class="top-right">
+    <button class="pill-btn" id="btn-reset-cam" type="button" title="Đặt lại góc nhìn 3D">⌖ Căn giữa</button>
+  </div>
+</header>
+
+<!-- Left Glassmorphic Control Panel -->
+<aside class="panel" id="panel">
+  <div class="p-head">
+    <div class="p-title">
+      <div class="p-icon" aria-hidden="true">✦</div>
+      <div>
+        <h1>Bản Mệnh &amp; Thiên Bàn</h1>
+        <p>Ngũ Hành Lục Thập Hoa Giáp</p>
+      </div>
+    </div>
+    <button class="close-btn" id="btn-close-panel" type="button" aria-label="Thu gọn bảng">×</button>
+  </div>
+
+  <!-- Hình thể nhân vật -->
+  <div class="sec">
+    <div class="sec-row">
+      <span class="sec-lbl">Hình thể nhân vật</span>
+      <span class="sec-sub" id="body-tag">Cường tráng • Dương hình</span>
+    </div>
+    <div class="seg2">
+      <button type="button" id="btn-nam" class="active">♂ Thân Nam</button>
+      <button type="button" id="btn-nu">♀ Thân Nữ</button>
+    </div>
+  </div>
+
+  <!-- Vòng Thiên Bàn 60 Hoa Giáp -->
+  <div class="sec">
+    <div class="sec-row">
+      <span class="sec-lbl">Vòng Thiên Bàn (60 Hoa Giáp)</span>
+      <label class="yr-inline">Năm: <input type="number" id="inp-year" min="1800" max="2200" value="2026"></label>
+    </div>
+    <div class="hg-row">
+      <button type="button" class="hg-nav" id="hg-prev" aria-label="Hoa Giáp trước">‹</button>
+      <select class="hg-select" id="hg-select" aria-label="Chọn Lục Thập Hoa Giáp"></select>
+      <button type="button" class="hg-nav" id="hg-next" aria-label="Hoa Giáp sau">›</button>
+    </div>
+    <div class="chi-grid" id="chi-grid"></div>
+  </div>
+
+  <!-- Nạp Âm & Âm Dương Bản Mệnh -->
+  <div class="info-box">
+    <div class="na-head">
+      <div>
+        <div class="na-k">Nạp Âm Lục Thập Hoa Giáp</div>
+        <div class="na-v" id="na-val">Bính Ngọ · Thiên Hà Thủy</div>
+      </div>
+      <span class="hanh-badge" id="hanh-badge">Hành Thủy</span>
+    </div>
+    <div class="ad-grid">
+      <div>
+        <div class="ad-k">Âm Dương Bản Mệnh</div>
+        <div class="ad-v" id="ad-val">Dương Nam</div>
+      </div>
+      <div>
+        <div class="ad-k">Độ sáng Thân người</div>
+        <div class="ad-v" id="bright-val"><span class="bright-dot high"></span> Rất sáng</div>
+      </div>
+    </div>
+    <div class="ad-note">Âm Nam / Dương Nữ: Hơi sáng &nbsp;·&nbsp; Dương Nam / Âm Nữ: Rất sáng</div>
+  </div>
+
+  <!-- Vận chuyển Vòng Thiên Bàn -->
+  <button type="button" class="spin-btn" id="btn-spin">
+    <span class="spin-icon">⟳</span>
+    <span id="spin-txt">Vận chuyển Vòng Thiên Bàn</span>
+  </button>
+
+  <!-- Synced Chart Info (if available from index.html) -->
+  <div class="sync-card" id="sync-card" hidden>
+    <div class="sync-head">
+      <span class="sync-title" id="sync-name">Lá số đang đồng bộ</span>
+      <button type="button" class="close-btn" id="btn-sync-apply" title="Đặt lại theo năm sinh lá số" style="width:auto;padding:2px 7px;font-size:11px;color:var(--accent)">Khớp lá số</button>
+    </div>
+    <div class="sync-meta" id="sync-meta"></div>
+    <label class="sync-toggle">
+      <span>Hiện 12 Cung Tử Vi lên đĩa 3D</span>
+      <input type="checkbox" id="chk-chart-ring" checked>
+    </label>
+  </div>
+</aside>
+
+<!-- Right Palace HUD (shows active Địa Chi & synced Tử Vi palace info) -->
+<aside class="palace-hud" id="palace-hud" hidden>
+  <div class="ph-top">
+    <span class="ph-name" id="ph-name">Cung Mệnh</span>
+    <span class="ph-chi" id="ph-chi">Tý · 子</span>
+  </div>
+  <div class="ph-stars" id="ph-stars"></div>
+  <div class="ph-sub" id="ph-sub"></div>
+</aside>
+
+<!-- Hover Tooltip for 3D Thiên Bàn -->
+<div class="disc-tip" id="disc-tip" hidden>
+  <div class="dt-t" id="dt-t"></div>
+  <div class="dt-s" id="dt-s"></div>
+  <div class="dt-h">Bấm trực tiếp để chọn cung</div>
+</div>
+
+<!-- Bottom Camera & Layer Dock -->
+<nav class="dock" aria-label="Tùy chỉnh hiển thị và góc nhìn 3D">
+  <button type="button" class="dock-btn active" id="tog-meridian">✦ Vi Mạch</button>
+  <button type="button" class="dock-btn" id="tog-wire">▦ Lưới 3D</button>
+  <button type="button" class="dock-btn active" id="tog-tamphuong" title="Hiện đường nối Tam Hợp &amp; Xung Chiếu trên Thiên Bàn">△ Tam Phương</button>
+  <button type="button" class="dock-btn" id="tog-dragdisc" title="Kéo chuột trực tiếp trên đĩa Thiên Bàn để xoay như la bàn">↻ Xoay Đĩa</button>
+  <div class="dock-sep"></div>
+  <button type="button" class="dock-btn active" data-cam="full">Toàn thân</button>
+  <button type="button" class="dock-btn" data-cam="upper">Thượng Tiêu</button>
+  <button type="button" class="dock-btn" data-cam="middle">Trung Tiêu</button>
+  <button type="button" class="dock-btn" data-cam="lower">Hạ Tiêu</button>
+</nav>
+
+<div id="err-box">
+  <div class="box">
+    <h2>Không tải được thư viện 3D</h2>
+    <p id="err-msg">Trình duyệt cần kết nối mạng hoặc hỗ trợ WebGL để hiển thị không gian 3D Three.js.</p>
+    <a class="pill-btn" href="index.html">← Quay lại trang Lá số 2D</a>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ===================== 1. DATA: 60 HOA GIÁP & NGŨ HÀNH ===================== */
+const CAN_VI = ['Giáp','Ất','Bính','Đinh','Mậu','Kỷ','Canh','Tân','Nhâm','Quý'];
+const CHI_VI = ['Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi','Thân','Dậu','Tuất','Hợi'];
+const CHI_HZ = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+// 30 cặp Nạp Âm (mỗi cặp dùng cho 2 năm liên tiếp)
+const NAP_AM_PAIRS = [
+  ['Hải Trung Kim','Kim'],   ['Lư Trung Hỏa','Hỏa'],    ['Đại Lâm Mộc','Mộc'],
+  ['Lộ Bàng Thổ','Thổ'],     ['Kiếm Phong Kim','Kim'],  ['Sơn Đầu Hỏa','Hỏa'],
+  ['Giản Hạ Thủy','Thủy'],   ['Thành Đầu Thổ','Thổ'],   ['Bạch Lạp Kim','Kim'],
+  ['Dương Liễu Mộc','Mộc'],  ['Tuyền Trung Thủy','Thủy'],['Ốc Thượng Thổ','Thổ'],
+  ['Tích Lịch Hỏa','Hỏa'],   ['Tùng Bách Mộc','Mộc'],   ['Trường Lưu Thủy','Thủy'],
+  ['Sa Trung Kim','Kim'],    ['Sơn Hạ Hỏa','Hỏa'],      ['Bình Địa Mộc','Mộc'],
+  ['Bích Thượng Thổ','Thổ'], ['Kim Bạch Kim','Kim'],    ['Phú Đăng Hỏa','Hỏa'],
+  ['Thiên Hà Thủy','Thủy'],  ['Đại Trạch Thổ','Thổ'],   ['Thoa Xuyến Kim','Kim'],
+  ['Tang Đố Mộc','Mộc'],     ['Đại Khê Thủy','Thủy'],   ['Sa Trung Thổ','Thổ'],
+  ['Thiên Thượng Hỏa','Hỏa'],['Thạch Lựu Mộc','Mộc'],   ['Đại Hải Thủy','Thủy']
+];
+
+const HOA_GIAP = Array.from({ length: 60 }, (_, i) => {
+  const canIdx = i % 10;
+  const chiIdx = i % 12;
+  const [napAm, hanh] = NAP_AM_PAIRS[Math.floor(i / 2)];
+  return {
+    idx: i,
+    num: String(i + 1).padStart(2, '0'),
+    canIdx,
+    chiIdx,
+    can: CAN_VI[canIdx],
+    chi: CHI_VI[chiIdx],
+    name: `${CAN_VI[canIdx]} ${CHI_VI[chiIdx]}`,
+    napAm,
+    hanh,
+    isYang: canIdx % 2 === 0
+  };
+});
+
+const ELEMENTS = {
+  Kim:  { hex: '#cbd5e1', ui: '#93c5fd', secondary: '#e2e8f0', core: '#ffffff', discBg: '#162033', label: 'Hành Kim'  },
+  Mộc:  { hex: '#10b981', ui: '#34d399', secondary: '#2dd4bf', core: '#a7f3d0', discBg: '#09241c', label: 'Hành Mộc'  },
+  Thủy: { hex: '#3b82f6', ui: '#38bdf8', secondary: '#60a5fa', core: '#bae6fd', discBg: '#0a1c36', label: 'Hành Thủy' },
+  Hỏa:  { hex: '#f43f5e', ui: '#fb7185', secondary: '#f97316', core: '#fecdd3', discBg: '#2b0d18', label: 'Hành Hỏa'  },
+  Thổ:  { hex: '#f59e0b', ui: '#fbbf24', secondary: '#eab308', core: '#fef08a', discBg: '#271c0a', label: 'Hành Thổ'  }
+};
+
+function yearToHgIndex(year) {
+  return ((year - 4) % 60 + 60) % 60;
+}
+
+/* ===================== 2. SYNCED CHART FROM index.html ===================== */
+let syncedChart = null;
+try {
+  const raw = localStorage.getItem('tuvi.bridge3d');
+  if (raw) {
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.palaces) && parsed.palaces.length === 12) {
+      syncedChart = parsed;
+    }
+  }
+} catch (e) {}
+
+/* ===================== 3. APP STATE ===================== */
+const state = {
+  gender: syncedChart?.gender === 'nu' ? 'nu' : 'nam',
+  year: syncedChart?.lunarYear || 2026,
+  hgIdx: yearToHgIndex(syncedChart?.lunarYear || 2026),
+  showMeridians: true,
+  showWireframe: false,
+  showTamPhuong: true,
+  dragDiscMode: false,
+  hoveredChiIdx: -1,
+  showChartRing: Boolean(syncedChart),
+  autoSpin: false,
+  camPreset: 'full'
+};
+
+/* ===================== 4. THREE.JS SCENE SETUP ===================== */
+const wrap = document.getElementById('canvas-wrap');
+let renderer, scene, camera, controls;
+
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+} catch (err) {
+  document.getElementById('err-box').style.display = 'grid';
+  document.getElementById('err-msg').textContent = 'Thiết bị chưa bật WebGL: ' + err.message;
+  throw err;
+}
+
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+wrap.appendChild(renderer.domElement);
+
+scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x060a14, 0.048);
+
+camera = new THREE.PerspectiveCamera(40, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+camera.position.set(0.45, 3.25, 6.85);
+
+controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 2.0;
+controls.maxDistance = 12.5;
+controls.maxPolarAngle = Math.PI * 0.52;
+controls.minPolarAngle = 0.18;
+controls.target.set(0, 1.55, 0);
+
+// Lights
+const ambientLight = new THREE.AmbientLight(0x8aa4d6, 0.55);
+scene.add(ambientLight);
+
+const keyLight = new THREE.DirectionalLight(0xdbeafe, 1.1);
+keyLight.position.set(3, 7, 5);
+scene.add(keyLight);
+
+const rimLight = new THREE.PointLight(0x38bdf8, 4.2, 16, 1.5);
+rimLight.position.set(0, 2.2, -2.5);
+scene.add(rimLight);
+
+const floorGlowLight = new THREE.PointLight(0x38bdf8, 5.5, 12, 1.4);
+floorGlowLight.position.set(0, 0.45, 0);
+scene.add(floorGlowLight);
+
+const coreGlowLight = new THREE.PointLight(0x38bdf8, 3.0, 7, 1.6);
+coreGlowLight.position.set(0, 1.6, 0.6);
+scene.add(coreGlowLight);
+
+/* ===================== 5. COSMIC STARFIELD ===================== */
+function createStarfield() {
+  const count = 750;
+  const pos = new Float32Array(count * 3);
+  const sizes = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const r = 8 + Math.random() * 24;
+    const theta = Math.random() * Math.PI * 2;
+    const phi = Math.acos(2 * Math.random() - 1);
+    pos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+    pos[i * 3 + 1] = Math.max(-1.5, r * Math.cos(phi) * 0.65 + 3.5);
+    pos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+    sizes[i] = 0.5 + Math.random() * 1.5;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xcbd5e1,
+    size: 0.055,
+    transparent: true,
+    opacity: 0.55,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+  const pts = new THREE.Points(geo, mat);
+  scene.add(pts);
+  return pts;
+}
+const starfield = createStarfield();
+
+/* ===================== 6. GLOW SPRITE HELPER ===================== */
+function makeGlowTexture(innerHex = '#ffffff', outerHex = '#38bdf8') {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
+  g.addColorStop(0, innerHex);
+  g.addColorStop(0.28, outerHex);
+  g.addColorStop(0.65, 'rgba(0,0,0,0.12)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+const glowSpriteTex = makeGlowTexture('#ffffff', 'rgba(255,255,255,0.65)');
+
+/* ===================== 7. SCULPTED ANATOMICAL 3D HUMAN FIGURE ===================== */
+function createHologramMaterial(colorHex) {
+  return new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: THREE.NormalBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(colorHex) },
+      uCoreColor: { value: new THREE.Color('#ffffff') },
+      uBrightness: { value: 1.0 },
+      uTime: { value: 0 }
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = position;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormal = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform vec3 uCoreColor;
+      uniform float uBrightness;
+      uniform float uTime;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      varying vec3 vLocalPos;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(vViewPos);
+        float ndv = abs(dot(N, V));
+        float fresnel = pow(1.0 - ndv, 2.15);
+        float scan = 0.92 + 0.08 * sin(vLocalPos.y * 28.0 - uTime * 2.2);
+        float bodyFill = mix(0.11, 0.24, uBrightness);
+        vec3 baseCol = mix(uColor * 0.72, uCoreColor, fresnel * (0.35 + 0.35 * uBrightness));
+        vec3 rimCol = mix(uColor, uCoreColor, 0.45) * fresnel * (1.05 + 0.95 * uBrightness);
+        vec3 finalCol = (baseCol * (0.45 + 0.55 * uBrightness) + rimCol) * scan;
+        float alpha = clamp(bodyFill + fresnel * (0.52 + 0.36 * uBrightness), 0.08, 0.94);
+        gl_FragColor = vec4(finalCol, alpha);
+      }
+    `
+  });
+}
+
+function createWireMaterial(colorHex) {
+  return new THREE.MeshBasicMaterial({
+    color: new THREE.Color(colorHex),
+    wireframe: true,
+    transparent: true,
+    opacity: 0.26,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending
+  });
+}
+
+// Smooth interpolation helper for anatomical slice profiles
+function sampleProfile(slices, t) {
+  const y = THREE.MathUtils.lerp(slices[0].y, slices[slices.length - 1].y, t);
+  for (let i = 0; i < slices.length - 1; i++) {
+    const a = slices[i], b = slices[i + 1];
+    if (y >= a.y && y <= b.y) {
+      const f = (y - a.y) / Math.max(1e-5, b.y - a.y);
+      const s = f * f * (3 - 2 * f); // smoothstep
+      return {
+        y,
+        rx: THREE.MathUtils.lerp(a.rx, b.rx, s),
+        rzF: THREE.MathUtils.lerp(a.rzF, b.rzF, s),
+        rzB: THREE.MathUtils.lerp(a.rzB, b.rzB, s),
+        zOff: THREE.MathUtils.lerp(a.zOff || 0, b.zOff || 0, s),
+        chest: THREE.MathUtils.lerp(a.chest || 0, b.chest || 0, s),
+        glute: THREE.MathUtils.lerp(a.glute || 0, b.glute || 0, s)
+      };
+    }
+  }
+  return slices[slices.length - 1];
+}
+
+function buildLoftedTorso(slices, vSegs = 56, rSegs = 40) {
+  const positions = [];
+  const indices = [];
+  for (let iv = 0; iv <= vSegs; iv++) {
+    const t = iv / vSegs;
+    const p = sampleProfile(slices, t);
+    for (let ir = 0; ir <= rSegs; ir++) {
+      const ang = (ir / rSegs) * Math.PI * 2;
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      let x = ca * p.rx;
+      let z = sa >= 0 ? sa * p.rzF : sa * p.rzB;
+      // Subtle anatomical bust / pectoral contour on front (+z)
+      if (sa > 0.05 && p.chest > 0) {
+        const dual = Math.exp(-Math.pow((Math.abs(ca) - 0.42) / 0.32, 2));
+        z += p.chest * sa * dual;
+      }
+      // Subtle glute / back curve (-z)
+      if (sa < -0.05 && p.glute > 0) {
+        const dual = Math.exp(-Math.pow((Math.abs(ca) - 0.36) / 0.34, 2));
+        z -= p.glute * (-sa) * dual;
+      }
+      // Gentle spine indentation on upper/mid back
+      if (sa < -0.6 && p.y > 1.75 && p.y < 2.52) {
+        z += 0.012 * Math.pow(-sa, 3);
+      }
+      positions.push(x, p.y, z + p.zOff);
+    }
+  }
+  const stride = rSegs + 1;
+  for (let iv = 0; iv < vSegs; iv++) {
+    for (let ir = 0; ir < rSegs; ir++) {
+      const a = iv * stride + ir;
+      const b = a + stride;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildLimbGeometry(points, radii, segs = 28, rSegs = 20) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)));
+  const frames = curve.computeFrenetFrames(segs, false);
+  const positions = [];
+  const indices = [];
+  for (let i = 0; i <= segs; i++) {
+    const t = i / segs;
+    const center = curve.getPointAt(t);
+    // Interpolate radius
+    const rf = t * (radii.length - 1);
+    const r0 = Math.floor(rf);
+    const r1 = Math.min(radii.length - 1, r0 + 1);
+    const rad = THREE.MathUtils.lerp(radii[r0], radii[r1], rf - r0);
+    const N = frames.normals[i];
+    const B = frames.binormals[i];
+    for (let j = 0; j <= rSegs; j++) {
+      const ang = (j / rSegs) * Math.PI * 2;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const vx = center.x + rad * (ca * N.x + sa * B.x);
+      const vy = center.y + rad * (ca * N.y + sa * B.y);
+      const vz = center.z + rad * (ca * N.z + sa * B.z);
+      positions.push(vx, vy, vz);
+    }
+  }
+  const stride = rSegs + 1;
+  for (let i = 0; i < segs; i++) {
+    for (let j = 0; j < rSegs; j++) {
+      const a = i * stride + j;
+      const b = a + stride;
+      indices.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildHeadGeometry(isMale) {
+  const slices = isMale ? [
+    { y: 2.58, rx: 0.088, rzF: 0.085, rzB: 0.09,  zOff: -0.01 },
+    { y: 2.68, rx: 0.086, rzF: 0.086, rzB: 0.088, zOff: -0.005 },
+    { y: 2.74, rx: 0.095, rzF: 0.125, rzB: 0.095, zOff: 0.015 },
+    { y: 2.84, rx: 0.132, rzF: 0.155, rzB: 0.135, zOff: 0.012 },
+    { y: 2.95, rx: 0.145, rzF: 0.162, rzB: 0.162, zOff: 0.002 },
+    { y: 3.07, rx: 0.142, rzF: 0.152, rzB: 0.168, zOff: -0.008 },
+    { y: 3.16, rx: 0.105, rzF: 0.112, rzB: 0.122, zOff: -0.012 },
+    { y: 3.21, rx: 0.020, rzF: 0.020, rzB: 0.020, zOff: -0.012 }
+  ] : [
+    { y: 2.50, rx: 0.072, rzF: 0.072, rzB: 0.076, zOff: -0.008 },
+    { y: 2.60, rx: 0.070, rzF: 0.072, rzB: 0.075, zOff: -0.004 },
+    { y: 2.66, rx: 0.084, rzF: 0.112, rzB: 0.086, zOff: 0.014 },
+    { y: 2.76, rx: 0.120, rzF: 0.142, rzB: 0.126, zOff: 0.010 },
+    { y: 2.86, rx: 0.134, rzF: 0.148, rzB: 0.152, zOff: 0.002 },
+    { y: 2.97, rx: 0.130, rzF: 0.138, rzB: 0.156, zOff: -0.008 },
+    { y: 3.06, rx: 0.095, rzF: 0.102, rzB: 0.112, zOff: -0.012 },
+    { y: 3.10, rx: 0.018, rzF: 0.018, rzB: 0.018, zOff: -0.012 }
+  ];
+  return buildLoftedTorso(slices, 26, 30);
+}
+
+function createHumanModel(isMale, holoMat, wireMat) {
+  const group = new THREE.Group();
+  const wireMeshes = [];
+
+  const addPart = (geo) => {
+    const m = new THREE.Mesh(geo, holoMat);
+    group.add(m);
+    const w = new THREE.Mesh(geo, wireMat);
+    w.visible = state.showWireframe;
+    w.scale.setScalar(1.004);
+    group.add(w);
+    wireMeshes.push(w);
+  };
+
+  // Torso profile (feet at y = 0.06)
+  const torsoSlices = isMale ? [
+    { y: 1.48, rx: 0.215, rzF: 0.155, rzB: 0.170, zOff: 0.00, glute: 0.025 },
+    { y: 1.62, rx: 0.245, rzF: 0.165, rzB: 0.185, zOff: -0.005, glute: 0.035 },
+    { y: 1.76, rx: 0.240, rzF: 0.162, rzB: 0.172, zOff: 0.00 },
+    { y: 1.94, rx: 0.228, rzF: 0.158, rzB: 0.155, zOff: 0.005 },
+    { y: 2.12, rx: 0.258, rzF: 0.172, rzB: 0.165, zOff: 0.002 },
+    { y: 2.30, rx: 0.305, rzF: 0.185, rzB: 0.178, zOff: -0.004, chest: 0.038 },
+    { y: 2.46, rx: 0.335, rzF: 0.172, rzB: 0.175, zOff: -0.010, chest: 0.022 },
+    { y: 2.55, rx: 0.250, rzF: 0.130, rzB: 0.140, zOff: -0.012 },
+    { y: 2.61, rx: 0.095, rzF: 0.090, rzB: 0.095, zOff: -0.010 }
+  ] : [
+    { y: 1.42, rx: 0.225, rzF: 0.155, rzB: 0.180, zOff: 0.00, glute: 0.045 },
+    { y: 1.56, rx: 0.268, rzF: 0.168, rzB: 0.198, zOff: -0.010, glute: 0.055 },
+    { y: 1.72, rx: 0.248, rzF: 0.152, rzB: 0.168, zOff: -0.004, glute: 0.020 },
+    { y: 1.90, rx: 0.186, rzF: 0.132, rzB: 0.135, zOff: 0.008 },
+    { y: 2.08, rx: 0.214, rzF: 0.148, rzB: 0.145, zOff: 0.005, chest: 0.030 },
+    { y: 2.22, rx: 0.245, rzF: 0.158, rzB: 0.154, zOff: 0.000, chest: 0.068 },
+    { y: 2.38, rx: 0.266, rzF: 0.145, rzB: 0.150, zOff: -0.008, chest: 0.018 },
+    { y: 2.47, rx: 0.195, rzF: 0.110, rzB: 0.118, zOff: -0.010 },
+    { y: 2.53, rx: 0.078, rzF: 0.076, rzB: 0.080, zOff: -0.008 }
+  ];
+
+  addPart(buildLoftedTorso(torsoSlices, 52, 40));
+  addPart(buildHeadGeometry(isMale));
+
+  // Arms (left & right mirrored)
+  const shY = isMale ? 2.46 : 2.38;
+  const shX = isMale ? 0.335 : 0.262;
+  const armR = isMale
+    ? [0.092, 0.076, 0.068, 0.062, 0.048, 0.040, 0.022]
+    : [0.072, 0.058, 0.052, 0.048, 0.038, 0.032, 0.018];
+  [-1, 1].forEach(s => {
+    const pts = [
+      [s * (shX - 0.02), shY, -0.01],
+      [s * (shX + 0.07), shY - 0.14, -0.01],
+      [s * (shX + 0.12), shY - 0.44, -0.02],
+      [s * (shX + 0.15), shY - 0.72, 0.01],
+      [s * (shX + 0.18), shY - 0.96, 0.04],
+      [s * (shX + 0.19), shY - 1.12, 0.05],
+      [s * (shX + 0.18), shY - 1.21, 0.055]
+    ];
+    addPart(buildLimbGeometry(pts, armR, 26, 18));
+  });
+
+  // Legs (left & right mirrored)
+  const hipY = isMale ? 1.56 : 1.50;
+  const hipX = isMale ? 0.132 : 0.138;
+  const legR = isMale
+    ? [0.122, 0.112, 0.088, 0.084, 0.082, 0.058, 0.052, 0.036]
+    : [0.118, 0.106, 0.078, 0.072, 0.070, 0.048, 0.044, 0.030];
+  [-1, 1].forEach(s => {
+    const pts = [
+      [s * hipX, hipY, 0.0],
+      [s * (hipX + 0.01), hipY - 0.28, 0.01],
+      [s * (hipX + 0.01), hipY - 0.66, 0.02],
+      [s * (hipX + 0.01), hipY - 0.80, 0.01],
+      [s * (hipX + 0.015), hipY - 1.06, -0.02],
+      [s * (hipX + 0.02), 0.22, -0.015],
+      [s * (hipX + 0.025), 0.11, 0.02],
+      [s * (hipX + 0.03), 0.08, 0.13]
+    ];
+    addPart(buildLimbGeometry(pts, legR, 30, 20));
+  });
+
+  group.userData.wireMeshes = wireMeshes;
+  return group;
+}
+
+const holoMat = createHologramMaterial(ELEMENTS.Thủy.hex);
+const wireMat = createWireMaterial(ELEMENTS.Thủy.ui);
+
+const bodyRoot = new THREE.Group();
+scene.add(bodyRoot);
+
+const maleModel = createHumanModel(true, holoMat, wireMat);
+const femaleModel = createHumanModel(false, holoMat, wireMat);
+bodyRoot.add(maleModel);
+bodyRoot.add(femaleModel);
+
+/* ===================== 8. MERIDIANS (VI MẠCH) & TAM TIÊU / ĐAN ĐIỀN ===================== */
+const meridianGroup = new THREE.Group();
+bodyRoot.add(meridianGroup);
+
+const meridianMat = new THREE.MeshBasicMaterial({
+  color: 0xfde047,
+  transparent: true,
+  opacity: 0.88,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+const sideMeridianMat = new THREE.MeshBasicMaterial({
+  color: 0x38bdf8,
+  transparent: true,
+  opacity: 0.55,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+function addMeridianCurve(pts, radius, mat) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+  const tube = new THREE.TubeGeometry(curve, 48, radius, 8, false);
+  const mesh = new THREE.Mesh(tube, mat);
+  meridianGroup.add(mesh);
+  return curve;
+}
+
+// Trục Nhâm - Đốc & Xung Mạch (center spine + front midline)
+const mainChannelFront = addMeridianCurve([
+  [0, 1.56, 0.145], [0, 1.88, 0.152], [0, 2.22, 0.172], [0, 2.55, 0.09], [0, 2.86, 0.14]
+], 0.010, meridianMat);
+
+const mainChannelBack = addMeridianCurve([
+  [0, 1.54, -0.15], [0, 1.90, -0.14], [0, 2.30, -0.165], [0, 2.66, -0.09], [0, 3.04, -0.11], [0, 3.12, 0.01]
+], 0.0085, meridianMat);
+
+const centralAxis = addMeridianCurve([
+  [0, 0.14, 0], [0, 1.48, 0], [0, 1.95, 0], [0, 2.45, 0], [0, 3.06, 0]
+], 0.007, sideMeridianMat);
+
+// Kinh mạch tứ chi
+[-1, 1].forEach(s => {
+  addMeridianCurve([
+    [s * 0.10, 2.34, 0.02], [s * 0.30, 2.38, 0.0], [s * 0.42, 1.98, 0.0], [s * 0.48, 1.38, 0.04]
+  ], 0.0055, sideMeridianMat);
+  addMeridianCurve([
+    [s * 0.13, 1.52, 0.02], [s * 0.14, 0.90, 0.03], [s * 0.15, 0.22, 0.01]
+  ], 0.006, sideMeridianMat);
+});
+
+// 3 Đan Điền / Tam Tiêu energy orbs
+const dantianDefs = [
+  { name: 'Thượng Tiêu', y: 2.86, z: 0.04, size: 0.28 },
+  { name: 'Trung Tiêu',  y: 2.24, z: 0.05, size: 0.34 },
+  { name: 'Hạ Tiêu',     y: 1.72, z: 0.04, size: 0.42 }
+];
+
+const dantianNodes = dantianDefs.map(d => {
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.036, 16, 16),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95 })
+  );
+  core.position.set(0, d.y, d.z);
+  meridianGroup.add(core);
+
+  const haloMat = new THREE.SpriteMaterial({
+    map: glowSpriteTex,
+    color: 0xfde047,
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  });
+  const halo = new THREE.Sprite(haloMat);
+  halo.position.set(0, d.y, d.z);
+  halo.scale.setScalar(d.size);
+  meridianGroup.add(halo);
+  return { core, halo, baseSize: d.size };
+});
+
+// Flowing Qi particles along central channel
+const qiCount = 34;
+const qiParticles = [];
+const qiGeo = new THREE.SphereGeometry(0.016, 8, 8);
+const qiMat = new THREE.MeshBasicMaterial({
+  color: 0xffffff,
+  transparent: true,
+  opacity: 0.85,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+for (let i = 0; i < qiCount; i++) {
+  const mesh = new THREE.Mesh(qiGeo, qiMat);
+  meridianGroup.add(mesh);
+  qiParticles.push({ mesh, t: i / qiCount, speed: 0.18 + (i % 5) * 0.03, track: i % 2 });
+}
+
+/* ===================== 9. 3D THIÊN BÀN DISC (12 ĐỊA CHI + OPTIONAL 12 CUNG) ===================== */
+const discGroup = new THREE.Group();
+scene.add(discGroup);
+
+// High-res Canvas Texture for Thiên Bàn
+const discCanvas = document.createElement('canvas');
+discCanvas.width = 2048;
+discCanvas.height = 2048;
+const dctx = discCanvas.getContext('2d');
+const discTex = new THREE.CanvasTexture(discCanvas);
+discTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+function drawThienBanTexture(activeChiIdx, elem, showChart, hoveredChiIdx = -1, showTamPhuong = true) {
+  const S = 2048, cx = S / 2, cy = S / 2;
+  dctx.clearRect(0, 0, S, S);
+
+  // Outer radial glow backdrop
+  const bg = dctx.createRadialGradient(cx, cy, 80, cx, cy, 990);
+  bg.addColorStop(0, elem.hex + '44');
+  bg.addColorStop(0.28, elem.discBg + 'dd');
+  bg.addColorStop(0.78, '#0b1326e8');
+  bg.addColorStop(0.95, '#070c18cc');
+  bg.addColorStop(1, 'rgba(5,8,17,0)');
+  dctx.fillStyle = bg;
+  dctx.beginPath();
+  dctx.arc(cx, cy, 1000, 0, Math.PI * 2);
+  dctx.fill();
+
+  // Active sector wedge highlight
+  const step = (Math.PI * 2) / 12;
+  // Angle convention: Tý at bottom-front (Math.PI/2), clockwise around the wheel
+  const sectorAngle = (i) => Math.PI / 2 + i * step;
+  const tamHopA = (activeChiIdx + 4) % 12;
+  const tamHopB = (activeChiIdx + 8) % 12;
+  const xungChieu = (activeChiIdx + 6) % 12;
+
+  for (let i = 0; i < 12; i++) {
+    const a0 = sectorAngle(i) - step / 2;
+    const a1 = sectorAngle(i) + step / 2;
+    const isAct = i === activeChiIdx;
+    const isHov = i === hoveredChiIdx && !isAct;
+    const isTP = showTamPhuong && (i === tamHopA || i === tamHopB || i === xungChieu);
+    const pal = showChart && syncedChart ? syncedChart.palaces[i] : null;
+    const isMenh = pal && pal.isMenh;
+
+    if (isAct) {
+      const wg = dctx.createRadialGradient(cx, cy, 240, cx, cy, 940);
+      wg.addColorStop(0, elem.hex + 'aa');
+      wg.addColorStop(0.55, elem.ui + '66');
+      wg.addColorStop(1, elem.hex + '15');
+      dctx.fillStyle = wg;
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, 945, a0, a1);
+      dctx.closePath();
+      dctx.fill();
+    } else if (isHov) {
+      dctx.fillStyle = elem.ui + '42';
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, 945, a0, a1);
+      dctx.closePath();
+      dctx.fill();
+    } else if (isTP) {
+      dctx.fillStyle = elem.hex + '22';
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, 945, a0, a1);
+      dctx.closePath();
+      dctx.fill();
+    } else if (isMenh) {
+      dctx.fillStyle = 'rgba(244,63,94,0.16)';
+      dctx.beginPath();
+      dctx.moveTo(cx, cy);
+      dctx.arc(cx, cy, 945, a0, a1);
+      dctx.closePath();
+      dctx.fill();
+    }
+
+    // Radial divider lines
+    dctx.strokeStyle = isAct || isHov ? elem.ui + 'dd' : 'rgba(148,163,184,0.22)';
+    dctx.lineWidth = isAct || isHov ? 3.5 : 2;
+    dctx.beginPath();
+    dctx.moveTo(cx + Math.cos(a0) * 310, cy + Math.sin(a0) * 310);
+    dctx.lineTo(cx + Math.cos(a0) * 955, cy + Math.sin(a0) * 955);
+    dctx.stroke();
+  }
+
+  // Tam Phương Tứ Chính luminous triangle + opposition line on Thiên Bàn
+  if (showTamPhuong) {
+    const ptAt = (idx, rad) => [
+      cx + Math.cos(sectorAngle(idx)) * rad,
+      cy + Math.sin(sectorAngle(idx)) * rad
+    ];
+    const rTP = 500;
+    const p0 = ptAt(activeChiIdx, rTP);
+    const p4 = ptAt(tamHopA, rTP);
+    const p8 = ptAt(tamHopB, rTP);
+    const p6 = ptAt(xungChieu, rTP);
+
+    dctx.save();
+    dctx.strokeStyle = elem.core + 'cc';
+    dctx.lineWidth = 4.5;
+    dctx.shadowColor = elem.ui;
+    dctx.shadowBlur = 18;
+    dctx.beginPath();
+    dctx.moveTo(p0[0], p0[1]);
+    dctx.lineTo(p4[0], p4[1]);
+    dctx.lineTo(p8[0], p8[1]);
+    dctx.closePath();
+    dctx.stroke();
+
+    // Xung chiếu dashed line
+    dctx.setLineDash([16, 12]);
+    dctx.strokeStyle = '#fde047cc';
+    dctx.lineWidth = 3.5;
+    dctx.beginPath();
+    dctx.moveTo(p0[0], p0[1]);
+    dctx.lineTo(p6[0], p6[1]);
+    dctx.stroke();
+    dctx.setLineDash([]);
+
+    // Vertex dots
+    [p0, p4, p8, p6].forEach((pt, idx) => {
+      dctx.fillStyle = idx === 0 ? '#ffffff' : (idx === 3 ? '#fde047' : elem.core);
+      dctx.beginPath();
+      dctx.arc(pt[0], pt[1], idx === 0 ? 11 : 8, 0, Math.PI * 2);
+      dctx.fill();
+    });
+    dctx.restore();
+  }
+
+  // Concentric technical rings
+  const ringRadii = [235, 310, 495, 675, 865, 955, 982];
+  ringRadii.forEach((r, idx) => {
+    dctx.strokeStyle = idx === 1 || idx === 5 ? elem.ui + 'aa' : 'rgba(148,163,184,0.24)';
+    dctx.lineWidth = idx === 1 || idx === 5 ? 3.5 : 1.8;
+    dctx.beginPath();
+    dctx.arc(cx, cy, r, 0, Math.PI * 2);
+    dctx.stroke();
+  });
+
+  // 60 fine Hoa Giáp tick marks around outer rim
+  for (let k = 0; k < 60; k++) {
+    const a = (k / 60) * Math.PI * 2;
+    const major = k % 5 === 0;
+    dctx.strokeStyle = major ? elem.ui + 'aa' : 'rgba(148,163,184,0.32)';
+    dctx.lineWidth = major ? 3 : 1.5;
+    dctx.beginPath();
+    dctx.moveTo(cx + Math.cos(a) * (major ? 932 : 944), cy + Math.sin(a) * (major ? 932 : 944));
+    dctx.lineTo(cx + Math.cos(a) * 960, cy + Math.sin(a) * 960);
+    dctx.stroke();
+  }
+
+  // Center luminous Yin-Yang / Bát Quái compass circle
+  const cg = dctx.createRadialGradient(cx, cy, 10, cx, cy, 230);
+  cg.addColorStop(0, elem.core + 'bb');
+  cg.addColorStop(0.45, elem.hex + '66');
+  cg.addColorStop(1, 'rgba(10,16,32,0.1)');
+  dctx.fillStyle = cg;
+  dctx.beginPath();
+  dctx.arc(cx, cy, 232, 0, Math.PI * 2);
+  dctx.fill();
+
+  // Labels for 12 Địa Chi (and optional 12 Cung + Chính Tinh)
+  for (let i = 0; i < 12; i++) {
+    const mid = sectorAngle(i);
+    const isAct = i === activeChiIdx;
+    const pal = showChart && syncedChart ? syncedChart.palaces[i] : null;
+
+    dctx.save();
+    dctx.translate(cx, cy);
+    dctx.rotate(mid - Math.PI / 2);
+
+    // Inner ring: Hán tự Địa Chi
+    dctx.textAlign = 'center';
+    dctx.textBaseline = 'middle';
+    dctx.font = `700 ${isAct ? 64 : 52}px "Noto Serif TC", serif`;
+    dctx.fillStyle = isAct ? '#ffffff' : 'rgba(226,232,240,0.72)';
+    if (isAct) {
+      dctx.shadowColor = elem.ui;
+      dctx.shadowBlur = 22;
+    }
+    dctx.fillText(CHI_HZ[i], 0, 405);
+    dctx.shadowBlur = 0;
+
+    // Mid ring: Vietnamese Địa Chi name
+    dctx.font = `700 ${isAct ? 50 : 42}px "Be Vietnam Pro", sans-serif`;
+    dctx.fillStyle = isAct ? '#ffffff' : 'rgba(203,213,225,0.85)';
+    dctx.fillText(CHI_VI[i].toUpperCase(), 0, 588);
+
+    // Outer ring: Either synced Tử Vi Cung + Chính Tinh OR Chi index/element note
+    if (pal) {
+      dctx.font = `700 32px "Be Vietnam Pro", sans-serif`;
+      dctx.fillStyle = pal.isMenh ? '#fda4af' : (isAct ? '#fde047' : elem.ui);
+      const cLabel = pal.name.toUpperCase() + (pal.isMenh ? ' ★' : pal.isThan ? ' ·THÂN' : '');
+      dctx.fillText(cLabel, 0, 745);
+
+      const starStr = (pal.majorStars || []).slice(0, 2).map(s => s.name).join(' · ') || 'Vô chính diệu';
+      dctx.font = `500 24px "Be Vietnam Pro", sans-serif`;
+      dctx.fillStyle = 'rgba(226,232,240,0.78)';
+      dctx.fillText(starStr, 0, 796);
+    } else {
+      dctx.font = `600 26px "Be Vietnam Pro", sans-serif`;
+      dctx.fillStyle = isAct ? elem.core : 'rgba(148,163,184,0.58)';
+      dctx.fillText(`Cung ${i + 1}`, 0, 770);
+    }
+
+    dctx.restore();
+  }
+
+  discTex.needsUpdate = true;
+}
+
+const discMesh = new THREE.Mesh(
+  new THREE.CircleGeometry(2.55, 96),
+  new THREE.MeshBasicMaterial({
+    map: discTex,
+    transparent: true,
+    opacity: 0.96,
+    depthWrite: false
+  })
+);
+discMesh.rotation.x = -Math.PI / 2;
+discMesh.position.y = 0.03;
+discGroup.add(discMesh);
+
+// Glowing 3D Base Pedestal & Rim Rings
+const pedestalMat = new THREE.MeshStandardMaterial({
+  color: 0x0f172a,
+  emissive: new THREE.Color(ELEMENTS.Thủy.hex),
+  emissiveIntensity: 0.25,
+  roughness: 0.35,
+  metalness: 0.75,
+  transparent: true,
+  opacity: 0.85
+});
+const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.58, 2.66, 0.06, 72), pedestalMat);
+pedestal.position.y = -0.01;
+discGroup.add(pedestal);
+
+const outerRimMat = new THREE.MeshBasicMaterial({
+  color: new THREE.Color(ELEMENTS.Thủy.ui),
+  transparent: true,
+  opacity: 0.75,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+const outerRim = new THREE.Mesh(new THREE.TorusGeometry(2.56, 0.014, 12, 96), outerRimMat);
+outerRim.rotation.x = Math.PI / 2;
+outerRim.position.y = 0.04;
+discGroup.add(outerRim);
+
+const innerRim = new THREE.Mesh(new THREE.TorusGeometry(0.78, 0.012, 12, 64), outerRimMat);
+innerRim.rotation.x = Math.PI / 2;
+innerRim.position.y = 0.05;
+discGroup.add(innerRim);
+
+// Vertical soft aura column under feet
+const auraColMat = new THREE.ShaderMaterial({
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+  uniforms: {
+    uColor: { value: new THREE.Color(ELEMENTS.Thủy.hex) },
+    uIntensity: { value: 0.45 }
+  },
+  vertexShader: `
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vViewPos;
+    void main() {
+      vUv = uv;
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      vViewPos = -mvPos.xyz;
+      vNormal = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * mvPos;
+    }
+  `,
+  fragmentShader: `
+    uniform vec3 uColor;
+    uniform float uIntensity;
+    varying vec2 vUv;
+    varying vec3 vNormal;
+    varying vec3 vViewPos;
+    void main() {
+      float edgeSoft = pow(abs(dot(normalize(vNormal), normalize(vViewPos))), 1.75);
+      float fade = pow(1.0 - vUv.y, 1.8) * smoothstep(0.0, 0.10, vUv.y);
+      gl_FragColor = vec4(uColor, fade * edgeSoft * uIntensity);
+    }
+  `
+});
+const auraCol = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.82, 3.2, 48, 1, true), auraColMat);
+auraCol.position.y = 1.63;
+scene.add(auraCol);
+
+/* ===================== 10. ORBITAL CELESTIAL RINGS AROUND BODY ===================== */
+const orbitGroup = new THREE.Group();
+orbitGroup.position.y = 1.72;
+scene.add(orbitGroup);
+
+const orbitRingMat = new THREE.MeshBasicMaterial({
+  color: new THREE.Color(ELEMENTS.Thủy.ui),
+  transparent: true,
+  opacity: 0.28,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+const orbitConfigs = [
+  { r: 1.55, tiltX: 1.18, tiltZ: 0.28, speed: 0.22 },
+  { r: 1.88, tiltX: 1.32, tiltZ: -0.45, speed: -0.16 },
+  { r: 2.18, tiltX: 0.96, tiltZ: 0.62, speed: 0.12 }
+];
+
+const orbits = orbitConfigs.map(cfg => {
+  const holder = new THREE.Group();
+  holder.rotation.x = cfg.tiltX;
+  holder.rotation.z = cfg.tiltZ;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(cfg.r, 0.0055, 8, 96), orbitRingMat);
+  holder.add(ring);
+
+  // Orbiting star node + halo
+  const starHolder = new THREE.Group();
+  const dot = new THREE.Mesh(
+    new THREE.SphereGeometry(0.032, 12, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffffff })
+  );
+  dot.position.set(cfg.r, 0, 0);
+  starHolder.add(dot);
+
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowSpriteTex,
+    color: new THREE.Color(ELEMENTS.Thủy.ui),
+    transparent: true,
+    opacity: 0.85,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+  }));
+  sp.position.set(cfg.r, 0, 0);
+  sp.scale.setScalar(0.28);
+  starHolder.add(sp);
+
+  holder.add(starHolder);
+  orbitGroup.add(holder);
+  return { holder, starHolder, sp, speed: cfg.speed };
+});
+
+/* ===================== 11. CAMERA PRESETS & SMOOTH LERP ===================== */
+const CAM_PRESETS = {
+  full:   { pos: new THREE.Vector3(0.45, 3.25, 6.85), target: new THREE.Vector3(0, 1.48, 0) },
+  upper:  { pos: new THREE.Vector3(0.0,  2.88, 2.35), target: new THREE.Vector3(0, 2.68, 0) },
+  middle: { pos: new THREE.Vector3(0.0,  2.15, 2.45), target: new THREE.Vector3(0, 2.08, 0) },
+  lower:  { pos: new THREE.Vector3(0.0,  1.58, 3.40), target: new THREE.Vector3(0, 1.15, 0) }
+};
+
+let camAnim = null;
+function goToCameraPreset(key) {
+  const preset = CAM_PRESETS[key] || CAM_PRESETS.full;
+  state.camPreset = key;
+  camAnim = {
+    startPos: camera.position.clone(),
+    endPos: preset.pos.clone(),
+    startTarget: controls.target.clone(),
+    endTarget: preset.target.clone(),
+    t: 0
+  };
+  document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === key));
+}
+controls.addEventListener('start', () => { camAnim = null; });
+
+/* ===================== 12. UI BINDING & STATE APPLICATION ===================== */
+const el = {
+  panel: document.getElementById('panel'),
+  btnClosePanel: document.getElementById('btn-close-panel'),
+  btnOpenPanel: document.getElementById('btn-open-panel'),
+  btnResetCam: document.getElementById('btn-reset-cam'),
+  btnNam: document.getElementById('btn-nam'),
+  btnNu: document.getElementById('btn-nu'),
+  bodyTag: document.getElementById('body-tag'),
+  inpYear: document.getElementById('inp-year'),
+  hgSelect: document.getElementById('hg-select'),
+  hgPrev: document.getElementById('hg-prev'),
+  hgNext: document.getElementById('hg-next'),
+  chiGrid: document.getElementById('chi-grid'),
+  naVal: document.getElementById('na-val'),
+  hanhBadge: document.getElementById('hanh-badge'),
+  adVal: document.getElementById('ad-val'),
+  brightVal: document.getElementById('bright-val'),
+  topStatusTxt: document.getElementById('top-status-txt'),
+  btnSpin: document.getElementById('btn-spin'),
+  spinTxt: document.getElementById('spin-txt'),
+  togMeridian: document.getElementById('tog-meridian'),
+  togWire: document.getElementById('tog-wire'),
+  togTamPhuong: document.getElementById('tog-tamphuong'),
+  togDragDisc: document.getElementById('tog-dragdisc'),
+  discTip: document.getElementById('disc-tip'),
+  dtT: document.getElementById('dt-t'),
+  dtS: document.getElementById('dt-s'),
+  syncCard: document.getElementById('sync-card'),
+  syncName: document.getElementById('sync-name'),
+  syncMeta: document.getElementById('sync-meta'),
+  btnSyncApply: document.getElementById('btn-sync-apply'),
+  chkChartRing: document.getElementById('chk-chart-ring'),
+  palaceHud: document.getElementById('palace-hud'),
+  phName: document.getElementById('ph-name'),
+  phChi: document.getElementById('ph-chi'),
+  phStars: document.getElementById('ph-stars'),
+  phSub: document.getElementById('ph-sub')
+};
+
+// Populate 60 Hoa Giáp dropdown
+HOA_GIAP.forEach(h => {
+  const opt = document.createElement('option');
+  opt.value = h.idx;
+  opt.textContent = `${h.num}. ${h.name} — ${h.napAm} (${h.hanh})`;
+  el.hgSelect.appendChild(opt);
+});
+
+// Populate 12 Địa Chi buttons
+const chiButtons = CHI_VI.map((c, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'chi-btn';
+  btn.textContent = c;
+  btn.onclick = () => selectChi(idx);
+  el.chiGrid.appendChild(btn);
+  return btn;
+});
+
+function selectChi(chiIdx) {
+  const cur = HOA_GIAP[state.hgIdx];
+  let targetCan;
+  if (cur.chiIdx === chiIdx) {
+    // Clicking the already active Chi cycles through the 5 Can of that Chi
+    targetCan = (cur.canIdx + 2) % 10;
+  } else {
+    targetCan = cur.canIdx;
+    if (targetCan % 2 !== chiIdx % 2) targetCan = (targetCan + 1) % 10;
+  }
+  const found = HOA_GIAP.find(h => h.canIdx === targetCan && h.chiIdx === chiIdx);
+  if (found) {
+    state.hgIdx = found.idx;
+    applyState();
+  }
+}
+
+// Target rotation for Thiên Bàn disc so selected Chi rotates subtly toward front
+let targetDiscRotY = 0;
+
+function applyState() {
+  const hg = HOA_GIAP[state.hgIdx];
+  const elem = ELEMENTS[hg.hanh];
+  const isMale = state.gender === 'nam';
+
+  // Âm Dương Bản Mệnh: Dương Nam / Âm Nữ => Rất sáng; Âm Nam / Dương Nữ => Hơi sáng
+  const adLabel = `${hg.isYang ? 'Dương' : 'Âm'} ${isMale ? 'Nam' : 'Nữ'}`;
+  const isVeryBright = (hg.isYang && isMale) || (!hg.isYang && !isMale);
+  const brightFactor = isVeryBright ? 1.0 : 0.42;
+
+  // CSS accent variables
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--accent', elem.ui);
+  rootStyle.setProperty('--accent-soft', elem.hex + '2e');
+  rootStyle.setProperty('--accent-glow', elem.hex + '70');
+
+  // Gender & model visibility
+  maleModel.visible = isMale;
+  femaleModel.visible = !isMale;
+  el.btnNam.classList.toggle('active', isMale);
+  el.btnNu.classList.toggle('active', !isMale);
+  el.bodyTag.textContent = isMale ? 'Cường tráng • Dương hình' : 'Nhu hòa • Âm hình';
+
+  // Dropdown, Year & Chi Grid
+  el.hgSelect.value = String(state.hgIdx);
+  chiButtons.forEach((b, i) => b.classList.toggle('active', i === hg.chiIdx));
+
+  // Info Card & Top Status
+  el.naVal.textContent = `${hg.name} · ${hg.napAm}`;
+  el.hanhBadge.textContent = elem.label;
+  el.adVal.textContent = adLabel;
+  el.brightVal.innerHTML = isVeryBright
+    ? `<span class="bright-dot high"></span> Rất sáng`
+    : `<span class="bright-dot soft"></span> Hơi sáng`;
+  el.topStatusTxt.textContent = `${hg.name} (${hg.napAm}) • ${adLabel}: ${isVeryBright ? 'Rất sáng' : 'Hơi sáng'}`;
+
+  // 3D Materials & Lights
+  const cMain = new THREE.Color(elem.hex);
+  const cUi = new THREE.Color(elem.ui);
+  const cCore = new THREE.Color(elem.core);
+
+  holoMat.uniforms.uColor.value.copy(cMain);
+  holoMat.uniforms.uCoreColor.value.copy(cCore);
+  holoMat.uniforms.uBrightness.value = brightFactor;
+
+  wireMat.color.copy(cUi);
+  wireMat.opacity = isVeryBright ? 0.30 : 0.19;
+
+  rimLight.color.copy(cUi);
+  rimLight.intensity = isVeryBright ? 5.2 : 2.8;
+  floorGlowLight.color.copy(cMain);
+  floorGlowLight.intensity = isVeryBright ? 6.2 : 3.8;
+  coreGlowLight.color.copy(cUi);
+  coreGlowLight.intensity = isVeryBright ? 3.8 : 1.6;
+
+  pedestalMat.emissive.copy(cMain);
+  pedestalMat.emissiveIntensity = isVeryBright ? 0.34 : 0.18;
+  outerRimMat.color.copy(cUi);
+  orbitRingMat.color.copy(cUi);
+  orbits.forEach(o => o.sp.material.color.copy(cUi));
+
+  auraColMat.uniforms.uColor.value.copy(cMain);
+  auraColMat.uniforms.uIntensity.value = isVeryBright ? 0.36 : 0.18;
+
+  sideMeridianMat.color.copy(cUi);
+  dantianNodes.forEach(n => {
+    n.halo.material.color.copy(isVeryBright ? new THREE.Color('#fde047') : cCore);
+    n.halo.material.opacity = isVeryBright ? 0.92 : 0.55;
+  });
+
+  // Layers
+  meridianGroup.visible = state.showMeridians;
+  el.togMeridian.classList.toggle('active', state.showMeridians);
+  el.togWire.classList.toggle('active', state.showWireframe);
+  el.togTamPhuong.classList.toggle('active', state.showTamPhuong);
+  el.togDragDisc.classList.toggle('active', state.dragDiscMode);
+  [...maleModel.userData.wireMeshes, ...femaleModel.userData.wireMeshes].forEach(w => {
+    w.visible = state.showWireframe;
+  });
+
+  // Redraw Thiên Bàn disc texture
+  drawThienBanTexture(hg.chiIdx, elem, state.showChartRing, state.hoveredChiIdx, state.showTamPhuong);
+
+  // Rotate disc smoothly so selected Địa Chi faces forward-ish (if not auto-spinning / manual dragging)
+  if (!state.autoSpin && !isDraggingDisc) {
+    const step = (Math.PI * 2) / 12;
+    targetDiscRotY = hg.chiIdx * step;
+  }
+
+  // Right Palace HUD (when chart synced & ring shown)
+  if (syncedChart && state.showChartRing) {
+    const pal = syncedChart.palaces[hg.chiIdx];
+    if (pal) {
+      el.palaceHud.hidden = false;
+      el.phName.textContent = `Cung ${pal.name}${pal.isMenh ? ' (Mệnh)' : ''}${pal.isThan && !pal.isMenh ? ' (Thân)' : ''}`;
+      el.phChi.textContent = `${pal.canVi ? pal.canVi + ' ' : ''}${CHI_VI[hg.chiIdx]} · ${CHI_HZ[hg.chiIdx]}`;
+      const majHtml = (pal.majorStars || []).length
+        ? pal.majorStars.map(s => `<span class="ph-star maj">${s.name}${s.brightness ? ` (${s.brightness})` : ''}${s.mutagen ? ` · ${s.mutagen}` : ''}</span>`).join('')
+        : `<span class="ph-star">Vô chính diệu</span>`;
+      const minHtml = (pal.minorStars || []).slice(0, 6).map(s => `<span class="ph-star">${s.name}</span>`).join('');
+      el.phStars.innerHTML = majHtml + minHtml;
+      el.phSub.textContent = `Đại hạn: ${pal.decadal || '—'} · Tràng sinh: ${pal.changsheng || '—'}`;
+    }
+  } else {
+    el.palaceHud.hidden = true;
+  }
+}
+
+// Setup Synced Chart card if data exists
+if (syncedChart) {
+  el.syncCard.hidden = false;
+  el.syncName.textContent = `Lá số: ${syncedChart.name || 'Chưa đặt tên'}`;
+  el.syncMeta.textContent = `${syncedChart.canChiYear || ''} · ${syncedChart.napAm || ''} · ${syncedChart.cuc || ''}`;
+  el.inpYear.value = String(state.year);
+  el.chkChartRing.checked = state.showChartRing;
+}
+
+/* ===================== 13. EVENT LISTENERS ===================== */
+el.btnNam.onclick = () => { state.gender = 'nam'; applyState(); };
+el.btnNu.onclick = () => { state.gender = 'nu'; applyState(); };
+
+el.hgSelect.onchange = () => {
+  state.hgIdx = Number(el.hgSelect.value);
+  applyState();
+};
+el.hgPrev.onclick = () => {
+  state.hgIdx = (state.hgIdx + 59) % 60;
+  applyState();
+};
+el.hgNext.onclick = () => {
+  state.hgIdx = (state.hgIdx + 1) % 60;
+  applyState();
+};
+el.inpYear.onchange = el.inpYear.oninput = () => {
+  const y = parseInt(el.inpYear.value, 10);
+  if (Number.isFinite(y) && y >= 1800 && y <= 2200) {
+    state.year = y;
+    state.hgIdx = yearToHgIndex(y);
+    applyState();
+  }
+};
+
+el.btnSpin.onclick = () => {
+  state.autoSpin = !state.autoSpin;
+  el.btnSpin.classList.toggle('running', state.autoSpin);
+  el.spinTxt.textContent = state.autoSpin ? 'Đang vận chuyển Thiên Bàn…' : 'Vận chuyển Vòng Thiên Bàn';
+};
+
+el.togMeridian.onclick = () => { state.showMeridians = !state.showMeridians; applyState(); };
+el.togWire.onclick = () => { state.showWireframe = !state.showWireframe; applyState(); };
+el.togTamPhuong.onclick = () => { state.showTamPhuong = !state.showTamPhuong; applyState(); };
+el.togDragDisc.onclick = () => {
+  state.dragDiscMode = !state.dragDiscMode;
+  if (state.dragDiscMode && state.autoSpin) {
+    state.autoSpin = false;
+    el.btnSpin.classList.remove('running');
+    el.spinTxt.textContent = 'Vận chuyển Vòng Thiên Bàn';
+  }
+  applyState();
+};
+
+/* ===================== 13B. DIRECT 3D THIÊN BÀN RAYCAST & INTERACTION ===================== */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let downPos = null;
+let isDraggingDisc = false;
+let dragLastAngle = 0;
+
+function pickThienBan(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObject(discMesh, false);
+  if (!hits.length) return null;
+  const worldPt = hits[0].point;
+  const local = discGroup.worldToLocal(worldPt.clone());
+  const dist = Math.hypot(local.x, local.z);
+  if (dist < 0.52 || dist > 2.58) return null;
+  const ang = Math.atan2(local.z, local.x);
+  const step = (Math.PI * 2) / 12;
+  let rel = (ang - Math.PI / 2) % (Math.PI * 2);
+  if (rel < 0) rel += Math.PI * 2;
+  const chiIdx = Math.round(rel / step) % 12;
+  const worldAng = Math.atan2(worldPt.z, worldPt.x);
+  return { chiIdx, worldAng };
+}
+
+function updateDiscTooltip(chiIdx, clientX, clientY) {
+  if (chiIdx < 0 || isDraggingDisc) {
+    el.discTip.hidden = true;
+    return;
+  }
+  const pal = state.showChartRing && syncedChart ? syncedChart.palaces[chiIdx] : null;
+  el.dtT.textContent = pal
+    ? `${CHI_VI[chiIdx]} (${CHI_HZ[chiIdx]}) · Cung ${pal.name}${pal.isMenh ? ' ★' : ''}`
+    : `Cung ${CHI_VI[chiIdx]} · ${CHI_HZ[chiIdx]}`;
+  el.dtS.textContent = pal
+    ? ((pal.majorStars || []).map(s => s.name).join(' · ') || 'Vô chính diệu')
+    : `Địa Chi số ${chiIdx + 1}`;
+  el.discTip.style.left = `${Math.min(window.innerWidth - 210, clientX)}px`;
+  el.discTip.style.top = `${Math.max(70, clientY)}px`;
+  el.discTip.hidden = false;
+}
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+  if (state.dragDiscMode) {
+    const hit = pickThienBan(e.clientX, e.clientY);
+    if (hit) {
+      isDraggingDisc = true;
+      dragLastAngle = hit.worldAng;
+      controls.enabled = false;
+      el.discTip.hidden = true;
+    }
+  }
+});
+
+renderer.domElement.addEventListener('pointermove', (e) => {
+  if (isDraggingDisc) {
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNDC.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNDC, camera);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.03);
+    const pt = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(plane, pt)) {
+      const ang = Math.atan2(pt.z, pt.x);
+      let delta = dragLastAngle - ang;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      discGroup.rotation.y += delta;
+      targetDiscRotY = discGroup.rotation.y;
+      dragLastAngle = ang;
+      // Update active Địa Chi dynamically to match whichever sector now faces front
+      const step = (Math.PI * 2) / 12;
+      let norm = (discGroup.rotation.y % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const frontChi = Math.round(norm / step) % 12;
+      if (HOA_GIAP[state.hgIdx].chiIdx !== frontChi) {
+        selectChi(frontChi);
+      }
+    }
+    return;
+  }
+
+  const hit = pickThienBan(e.clientX, e.clientY);
+  const newHover = hit ? hit.chiIdx : -1;
+  wrap.style.cursor = newHover >= 0 ? (state.dragDiscMode ? 'ew-resize' : 'pointer') : 'grab';
+  if (newHover !== state.hoveredChiIdx) {
+    state.hoveredChiIdx = newHover;
+    const hg = HOA_GIAP[state.hgIdx];
+    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, state.hoveredChiIdx, state.showTamPhuong);
+  }
+  updateDiscTooltip(newHover, e.clientX, e.clientY);
+});
+
+renderer.domElement.addEventListener('pointerup', (e) => {
+  if (isDraggingDisc) {
+    isDraggingDisc = false;
+    controls.enabled = true;
+    const step = (Math.PI * 2) / 12;
+    targetDiscRotY = HOA_GIAP[state.hgIdx].chiIdx * step;
+    downPos = null;
+    return;
+  }
+  if (!downPos) return;
+  const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+  downPos = null;
+  if (dist <= 6) {
+    const hit = pickThienBan(e.clientX, e.clientY);
+    if (hit) {
+      if (state.autoSpin) {
+        state.autoSpin = false;
+        el.btnSpin.classList.remove('running');
+        el.spinTxt.textContent = 'Vận chuyển Vòng Thiên Bàn';
+      }
+      selectChi(hit.chiIdx);
+    }
+  }
+});
+
+renderer.domElement.addEventListener('pointerleave', () => {
+  if (isDraggingDisc) {
+    isDraggingDisc = false;
+    controls.enabled = true;
+  }
+  el.discTip.hidden = true;
+  if (state.hoveredChiIdx !== -1) {
+    state.hoveredChiIdx = -1;
+    const hg = HOA_GIAP[state.hgIdx];
+    drawThienBanTexture(hg.chiIdx, ELEMENTS[hg.hanh], state.showChartRing, -1, state.showTamPhuong);
+  }
+});
+
+document.querySelectorAll('[data-cam]').forEach(btn => {
+  btn.onclick = () => goToCameraPreset(btn.dataset.cam);
+});
+el.btnResetCam.onclick = () => goToCameraPreset('full');
+
+el.btnClosePanel.onclick = () => {
+  el.panel.classList.add('collapsed');
+  el.btnOpenPanel.hidden = false;
+};
+el.btnOpenPanel.onclick = () => {
+  el.panel.classList.remove('collapsed');
+  el.btnOpenPanel.hidden = true;
+};
+
+el.chkChartRing.onchange = () => {
+  state.showChartRing = el.chkChartRing.checked;
+  applyState();
+};
+el.btnSyncApply.onclick = () => {
+  if (!syncedChart) return;
+  state.gender = syncedChart.gender === 'nu' ? 'nu' : 'nam';
+  state.year = syncedChart.lunarYear || 2026;
+  state.hgIdx = yearToHgIndex(state.year);
+  el.inpYear.value = String(state.year);
+  applyState();
+};
+
+window.addEventListener('resize', () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+
+/* ===================== 14. ANIMATION LOOP ===================== */
+const clock = new THREE.Clock();
+let spinAccum = 0;
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getElapsedTime();
+
+  holoMat.uniforms.uTime.value = elapsed;
+
+  // Subtle breathing float on human body
+  bodyRoot.position.y = Math.sin(elapsed * 1.4) * 0.018;
+
+  // Pulse Đan Điền nodes
+  dantianNodes.forEach((n, idx) => {
+    const pulse = 1 + 0.14 * Math.sin(elapsed * 2.6 + idx * 1.1);
+    n.halo.scale.setScalar(n.baseSize * pulse);
+  });
+
+  // Flow Qi particles along front/back Nhâm-Đốc channels
+  if (state.showMeridians) {
+    for (const qp of qiParticles) {
+      qp.t = (qp.t + dt * qp.speed) % 1;
+      const curve = qp.track === 0 ? mainChannelFront : mainChannelBack;
+      const pt = curve.getPointAt(qp.t);
+      qp.mesh.position.copy(pt);
+    }
+  }
+
+  // Orbit celestial rings
+  orbits.forEach(o => {
+    o.starHolder.rotation.z += dt * o.speed * (state.autoSpin ? 2.8 : 1.0);
+    o.holder.rotation.y += dt * o.speed * 0.22;
+  });
+
+  // Thiên Bàn disc rotation (either auto-spin, manual drag, or smooth snap to selected Chi)
+  if (state.autoSpin) {
+    discGroup.rotation.y += dt * 0.55;
+    spinAccum += dt;
+    if (spinAccum >= 1.45) {
+      spinAccum = 0;
+      state.hgIdx = (state.hgIdx + 1) % 60;
+      applyState();
+    }
+  } else if (!isDraggingDisc) {
+    // Shortest angle interpolation
+    let diff = targetDiscRotY - discGroup.rotation.y;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    discGroup.rotation.y += diff * Math.min(1, dt * 5.2);
+  }
+
+  // Gentle starfield drift
+  starfield.rotation.y += dt * 0.012;
+
+  // Smooth camera preset transition
+  if (camAnim) {
+    camAnim.t = Math.min(1, camAnim.t + dt * 2.1);
+    const e = 1 - Math.pow(1 - camAnim.t, 3);
+    camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, e);
+    controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, e);
+    if (camAnim.t >= 1) camAnim = null;
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+// Initial render
+applyState();
+animate();
+</script>
+</body>
+</html>

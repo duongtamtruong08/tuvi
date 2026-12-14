@@ -698,9 +698,30 @@ details.adv summary {
   }
 }
 
+.btn3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #111b33, #1e293b);
+  color: #f8fafc;
+  border: 1px solid #38bdf8;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
+  transition: transform .15s ease, box-shadow .15s ease;
+  white-space: nowrap;
+}
+.btn3d:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
+}
+
 /* Giữ nguyên bản in sạch đẹp */
 @media print {
-  .theme-btn { display: none !important; }
+  .theme-btn, .btn3d { display: none !important; }
   .fw, .tbar, .panel, .tabs, #tabc, .legend, #chart, #chart.vn {
     box-shadow: none !important;
   }
@@ -711,6 +732,7 @@ details.adv summary {
  <div class="top">
   <div class="brand"><div class="seal" aria-hidden="true">紫微</div><div><h1>Tử Vi Đẩu Số<span class="hz">紫微斗數</span></h1>
   <p class="sub">Tam Hợp phái · Phi Tinh Tứ Hóa · nguyên văn Toàn Thư</p><p class="sub author">Phần mềm được viết bởi <b>Dương Tam Trường Đạo Trưởng</b></p></div></div>
+  <a class="btn3d" href="3d.html" title="Mở không gian Nhân Thể &amp; Thiên Bàn 3D">✦ Thiên Bàn 3D</a>
  </div>
  <details class="fw" id="fw" open><summary><span class="who" id="fws"></span><span class="ed">Sửa thông tin</span></summary>
  <form id="f" autocomplete="off">
@@ -746,6 +768,7 @@ details.adv summary {
   <label class="sw"><input type="checkbox" id="td">Tạp diệu</label>
   <label class="sw"><input type="checkbox" id="arw" checked>Mũi tên<span class="lbl">&nbsp;phi hóa</span></label>
   <button type="button" id="save" style="min-height:38px;padding:4px 12px">Lưu lá số</button>
+  <a class="btn3d" href="3d.html" style="padding:6px 12px;font-size:13px">✦ Xem 3D</a>
   <div class="yr"><span class="lbl muted">Xem vận</span><button type="button" id="yp" aria-label="Năm trước">‹</button><input type="text" id="hd" inputmode="numeric" placeholder="ngày/tháng/năm" maxlength="10" autocomplete="off" aria-label="Ngày xem vận hạn"><button type="button" id="yn" aria-label="Năm sau">›</button><button type="button" id="yt">Nay</button></div>
  </div>
  <div class="chartbox"><div id="chart"></div><div id="list" hidden></div><svg id="ov" aria-hidden="true"></svg><div id="ovl" aria-hidden="true"></div>
@@ -1898,6 +1921,14 @@ function render(){
  document.querySelectorAll('#chart .cell[data-i],#list .lc').forEach(el=>{const go=()=>{sel=+el.dataset.i;render();if(innerWidth<=1000)$('#panel').scrollIntoView({behavior:'smooth',block:'start'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
  fwSum();fitZ();
  drawOv();renderPanel(H);renderTab(H);
+ try{
+  const pals=new Array(12);
+  z.palaces.forEach((p,i)=>{
+   const q=v.palaces[i],ci=CHI.indexOf(p.earthlyBranch);
+   if(ci>=0)pals[ci]={chiIdx:ci,chiVi:q.earthlyBranch,canVi:q.heavenlyStem,name:q.name,isMenh:i===S.menh,isThan:i===S.than,decadal:p.decadal?`${p.decadal.range[0]}–${p.decadal.range[1]}`:'',changsheng:q.changsheng12||'',majorStars:p.majorStars.map((s,j)=>({name:q.majorStars[j].name,brightness:s.brightness?(BRV[s.brightness]||''):'',mutagen:s.mutagen?('Hóa '+HK[MUT.indexOf(s.mutagen)]):''})),minorStars:p.minorStars.map((s,j)=>({name:q.minorStars[j].name}))};
+  });
+  localStorage.setItem('tuvi.bridge3d',JSON.stringify({name:o.name||'',gender:o.g==='女'?'nu':'nam',lunarYear:L.year,solarYear:S.solar.y,canChiYear:S.cc.y,napAm:CM.na,cuc:v.fiveElementsClass,palaces:pals}));
+ }catch(e){}
 }
 function fitZ(){const cb=$('.chartbox');if(!cb)return;cb.style.setProperty('--z',1);const w=cb.parentElement.clientWidth;const z=$('#chart').hidden?1:Math.min(1,w/684);cb.style.setProperty('--z',z.toFixed(3))}
 addEventListener('resize',()=>{if(S){fitZ();drawOv()}});
