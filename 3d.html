@@ -1474,6 +1474,7 @@ function applyState() {
       const ttList = [pal.hasTuan ? 'Tuần' : '', pal.hasTriet ? 'Triệt' : ''].filter(Boolean);
       if (ttList.length) npParts.push(`Án ngữ: ${ttList.join(', ')}`);
       if (pal.giap && pal.giap.length) npParts.push(`Giáp: ${pal.giap.slice(0, 3).join(', ')}`);
+      if (pal.npStars && pal.npStars.length) npParts.push(`Nam phái: ${pal.npStars.join(', ')}`);
       el.phSub.innerHTML = `Đại hạn: ${pal.decadal || '—'} · Tràng sinh: ${pal.changsheng || '—'}${npParts.length ? '<br>' + npParts.join(' · ') : ''}`;
     }
   } else {
