@@ -4050,6 +4050,81 @@ function bt3Html(){try{const B=S.bz;if(!B)return '';
  ${[...new Set(Object.values(TS_Q).filter(x=>x[0]==='「'))].map(x=>`<div class="cvq"><span class="vi">${esc(x)}</span></div>`).join('')}
  <p class="src">Nguồn: <a href="https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C" target="_blank" rel="noopener">Wikisource, 三命通會 卷二</a>. Bảng trường sinh: dương can thuận, âm can nghịch (âm can trường sinh có thuyết không dùng).</p></details>`;
  }catch(e){return `<p class="err">Lỗi phần Đại vận: ${esc(e.message)}</p>`}}
+// ===== 淵海子平: các cách theo trụ ngày / trụ giờ (日刃 · 日貴 · 日德 · 魁罡 · 金神 · 陽刃) — đối chiếu Wikisource =====
+const YH_URL='https://zh.wikisource.org/zh-hant/%E6%B7%B5%E6%B5%B7%E5%AD%90%E5%B9%B3';
+const YH=[
+ {k:'日刃',v:'Nhật Nhận',at:'d',ls:['戊午','丙午','壬子'],
+  q:[['日刃與陽刃同。日刃有戊午、丙午、壬子也，與陽刃同法；不喜刑衝破害，不喜會合、兼受七殺，要行官鄉，便為貴命。若四柱中一來會合，必主奇禍。','Nhật Nhận giống Dương Nhận. Ngày Mậu Ngọ, Bính Ngọ, Nhâm Tý là Nhật Nhận, luận như Dương Nhận: không ưa hình xung phá hại, không ưa hội hợp, lại thêm Thất Sát; cần đi vận Quan thì là mệnh quý. Nếu trong tứ trụ có một chữ đến hội hợp ắt có họa lạ.'],
+     ['其人眼大鬚長、性剛果毅，無惻隱惠慈之心、有刻剝不恤之意。','Người này mắt to râu dài, tính cương quyết, ít lòng trắc ẩn, có ý khắc bạc.']],
+  f:['xung','hop','hinh','sat']},
+ {k:'日貴',v:'Nhật Quý',at:'d',ls:['丁酉','丁亥','癸巳','癸卯'],
+  q:[['日貴者何？即甲戊兼牛羊之類。止有四日：丁酉、丁亥、癸巳、癸卯耳；最怕刑衝破害。','Nhật Quý là gì? Tức loại "Giáp Mậu kiêm Ngưu Dương" (Quý nhân). Chỉ có bốn ngày: Đinh Dậu, Đinh Hợi, Quý Tỵ, Quý Mão; sợ nhất hình xung phá hại.'],
+     ['主人純粹、有仁德、有姿色，不傲物。','Chủ người thuần hậu, có nhân đức, có dung mạo, không kiêu ngạo.'],
+     ['日貴有時法類同，須分晝夜貴；日要日貴，夜要夜貴矣！','Nhật Quý cũng xét như phép giờ, phải chia quý ngày quý đêm: sinh ban ngày cần quý ngày, sinh ban đêm cần quý đêm.']],
+  f:['xung','hinh','kg']},
+ {k:'日德',v:'Nhật Đức',at:'d',ls:['甲寅','戊辰','丙辰','庚辰','壬戌'],
+  q:[['日德有五：甲寅、戊辰、丙辰、庚辰、壬戌日是也。其福要多，而忌刑衝破害，惡官星，憎財旺；加臨會合，但空亡而忌魁罡。此數者，乃格之大忌也。','Nhật Đức có năm: ngày Giáp Dần, Mậu Thìn, Bính Thìn, Canh Thìn, Nhâm Tuất. Phúc cần nhiều (gặp nhiều Nhật Đức); kỵ hình xung phá hại, ghét Quan tinh, ghét Tài vượng; gặp hội hợp, không vong, kỵ Khôi Cương. Mấy điều này là đại kỵ của cách.'],
+     ['大抵日德，主人性格慈善。','Đại để Nhật Đức chủ người tính từ thiện.'],
+     ['若旺氣已衰，運至魁罡，其死必矣！','Nếu vượng khí đã suy mà vận đến Khôi Cương thì ắt chết.']],
+  f:['xung','hinh','quan','tai','kg']},
+ {k:'魁罡',v:'Khôi Cương',at:'d',ls:['壬辰','庚戌','戊戌','庚辰'],
+  q:[['夫魁罡者有四：壬辰、庚戌、戊戌、庚辰日是也；如日位加臨者眾，必是福。','Khôi Cương có bốn: ngày Nhâm Thìn, Canh Tuất, Mậu Tuất, Canh Thìn. Nếu ngoài trụ ngày còn gặp thêm nhiều (Khôi Cương) thì ắt là phúc.'],
+     ['運行身旺，發福百端；一見財官，禍患立至。','Vận đi thân vượng thì phát phúc trăm đường; hễ gặp Tài Quan thì họa đến ngay.'],
+     ['主人性格聰明、文章振發、臨事有斷，惟是好殺。','Chủ người thông minh, văn chương nổi, gặp việc quyết đoán, chỉ là hiếu sát.'],
+     ['倘日獨處，沖者太眾，必是小人；刑責不已，窮必徹骨。','Nếu chỉ một mình trụ ngày (là Khôi Cương) mà bị xung quá nhiều thì là kẻ tiểu nhân, bị hình phạt không thôi, nghèo đến tận xương.']],
+  f:['kgn','xung','tai','quan']},
+ {k:'金神',v:'Kim Thần',at:'h',ls:['癸酉','己巳','乙丑'],
+  q:[['夫金神者，止有三時：癸酉、己巳、乙丑。','Kim Thần chỉ có ba giờ: Quý Dậu, Kỷ Tỵ, Ất Sửu.'],
+     ['金神乃破敗之神，要制伏，入火鄉為勝；如四柱中更帶七殺陽刃，真貴人也。','Kim Thần là thần phá bại, cần chế phục, vào đất Hỏa là hơn; nếu tứ trụ lại có Thất Sát, Dương Nhận thì là quý nhân thật.'],
+     ['運行火鄉，四柱有火局，便為貴命；懼水鄉，則非福矣！','Vận đi đất Hỏa, tứ trụ có Hỏa cục thì là mệnh quý; sợ đất Thủy, gặp thì không phải phúc.']],
+  f:['hoa','thuy','sat','nhan']},
+];
+const YH_NHAN={甲:'卯',丙:'午',戊:'午',庚:'酉',壬:'子'};
+const YH_NQ=[['夫陽刃者，號天上之凶星，作人間之惡殺，以祿前一位是也；如甲祿在寅，卯為陽刃。','Dương Nhận là hung tinh trên trời, ác sát dưới đời, là ngôi đứng trước Lộc một ngôi; như Giáp Lộc ở Dần thì Mão là Dương Nhận.'],
+ ['何謂陽刃？甲丙戊庚壬五陽有刃，乙丁己辛癸五陰無刃，故名陽刃。','Năm can dương Giáp Bính Mậu Canh Nhâm có Nhận; năm can âm không có, nên gọi là Dương Nhận.'],
+ ['喜偏官七殺，喜印綬；忌反吟伏吟，忌魁罡，忌三合。','Ưa Thiên Quan (Thất Sát), ưa Ấn thụ; kỵ phản ngâm phục ngâm, kỵ Khôi Cương, kỵ tam hợp.'],
+ ['然，『殺無刃不顯，刃無殺不威！』刃殺俱全，非常人有之。大要身旺，運行身旺之鄉；不要見傷官、刃旺運。','"Sát không có Nhận thì không hiển, Nhận không có Sát thì không uy." Nhận Sát đủ cả là người phi thường. Cần thân vượng, vận đi đất thân vượng; không muốn gặp Thương Quan, vận Nhận vượng.']];
+const YH_XUNG=(a,b)=>Math.abs(CHI.indexOf(a)-CHI.indexOf(b))===6;
+const YH_LH={'子':'丑','丑':'子','寅':'亥','亥':'寅','卯':'戌','戌':'卯','辰':'酉','酉':'辰','巳':'申','申':'巳','午':'未','未':'午'};
+const YH_HINH=(a,b)=>{const g=['寅巳申','丑戌未'];if(g.some(s=>s.includes(a)&&s.includes(b)&&a!==b))return true;if((a+b)==='子卯'||(a+b)==='卯子')return true;return a===b&&'辰午酉亥'.includes(a)};
+function bt4Html(){try{const B=S.bz;if(!B)return '';
+ const P=[B.y,B.m,B.d,B.h].map(x=>x[0]+x[1]),PN=['năm','tháng','ngày','giờ'],dm=P[2][0],db=P[2][1];
+ const oth=i=>[0,1,2,3].filter(j=>j!==i);
+ const KGL=['壬辰','庚戌','戊戌','庚辰'];
+ const ttS=i=>oth(i).map(j=>[j,thapThan(dm,P[j][0])]);
+ const flag=(c,i)=>{const o=oth(i),me=P[i][1];
+  if(c==='xung'){const r=o.filter(j=>YH_XUNG(P[j][1],me));return [r.length>0,r.length?`chi ${chv(me)} bị trụ ${r.map(j=>PN[j]+' '+chv(P[j][1])).join(', ')} xung`:'không có chi nào xung chi '+chv(me)]}
+  if(c==='hinh'){const r=o.filter(j=>YH_HINH(P[j][1],me));return [r.length>0,r.length?`có hình với trụ ${r.map(j=>PN[j]+' '+chv(P[j][1])).join(', ')}`:'không gặp hình']}
+  if(c==='hop'){const r=o.filter(j=>YH_LH[me]===P[j][1]||Object.values(TAMHOP).some(s=>s.includes(me)&&s.includes(P[j][1])&&me!==P[j][1]));return [r.length>0,r.length?`có hợp (lục hợp/tam hợp) với trụ ${r.map(j=>PN[j]+' '+chv(P[j][1])).join(', ')}`:'không gặp hội hợp']}
+  if(c==='sat'){const r=ttS(2).filter(x=>x[1]==='Thất Sát');return [r.length>0,r.length?`Thất Sát lộ ở can trụ ${r.map(x=>PN[x[0]]).join(', ')}`:'không có Thất Sát lộ can']}
+  if(c==='quan'){const r=ttS(2).filter(x=>/Quan|Sát/.test(x[1]));return [r.length>0,r.length?`Quan/Sát lộ ở can trụ ${r.map(x=>PN[x[0]]+' ('+x[1]+')').join(', ')}`:'không có Quan/Sát lộ can']}
+  if(c==='tai'){const r=ttS(2).filter(x=>/Tài/.test(x[1]));return [r.length>0,r.length?`Tài lộ ở can trụ ${r.map(x=>PN[x[0]]+' ('+x[1]+')').join(', ')}`:'không có Tài lộ can']}
+  if(c==='kg'){const r=o.filter(j=>KGL.includes(P[j]));return [r.length>0,r.length?`có Khôi Cương ở trụ ${r.map(j=>PN[j]).join(', ')}`:'không có Khôi Cương ở trụ khác']}
+  if(c==='kgn'){const r=o.filter(j=>KGL.includes(P[j]));return [r.length>0,r.length?`thêm Khôi Cương ở trụ ${r.map(j=>PN[j]).join(', ')}`:'chỉ trụ ngày là Khôi Cương']}
+  if(c==='hoa'){const s=P.join(''),c1=/[丙丁巳午]/.test(s),c2=[...'寅午戌'].every(x=>P.some(p=>p[1]===x));return [c1||c2,(c1?'có Hỏa (Bính/Đinh/Tỵ/Ngọ) trong tứ trụ':'không có Bính/Đinh/Tỵ/Ngọ')+(c2?'; đủ tam hợp Dần Ngọ Tuất (Hỏa cục)':'')]}
+  if(c==='thuy'){const s=P.join(''),n=(s.match(/[壬癸亥子]/g)||[]).length;return [n>0,n?`có ${n} chữ Thủy (Nhâm/Quý/Hợi/Tý)`:'không có Nhâm/Quý/Hợi/Tý']}
+  if(c==='nhan'){const nb=YH_NHAN[dm];const r=nb?P.filter(p=>p[1]===nb).length:0;return [r>0,nb?(r?`có Dương Nhận (${chv(nb)}) trong tứ trụ`:`không có Dương Nhận (${chv(nb)})`):'Nhật chủ can âm, không có Dương Nhận']}
+  return [false,'']};
+ const LAB={xung:['Xung','kỵ'],hinh:['Hình','kỵ'],hop:['Hội hợp','kỵ'],sat:['Thất Sát','kỵ'],quan:['Quan tinh','kỵ'],tai:['Tài','kỵ'],kg:['Khôi Cương ở trụ khác','kỵ'],kgn:['Khôi Cương trùng','hỷ'],hoa:['Hỏa chế','hỷ'],thuy:['Thủy','kỵ'],nhan:['Dương Nhận','hỷ']};
+ const LABK={金神:{sat:'hỷ'}};
+ const qhtml=q=>`<div class="cvq"><span class="hz">「${esc(q[0])}」</span><span class="vi">${esc(q[1])}</span></div>`;
+ let h=`<h2>Các cách theo 《淵海子平》 (Uyên Hải Tử Bình)</h2><p class="note">Đối chiếu trụ ngày và trụ giờ với các cách sách nêu đích danh. Phần mềm chỉ đánh dấu điều sách gọi là hỷ (ưa) hay kỵ (ghét) có mặt hay không, không tự cộng điểm, không kết luận tốt xấu.</p>`;
+ let hit=0;
+ YH.forEach(g=>{const i=g.at==='d'?2:3;if(!g.ls.includes(P[i]))return;hit++;
+  h+=`<h3>${g.v} <span class="hz">${g.k}</span> — trụ ${PN[i]} <span class="hz">${P[i]}</span> ${cv(P[i][0])} ${chv(P[i][1])}</h3>`;
+  h+=`<ul>${g.f.map(c=>{const [ok,t]=flag(c,i);const kind=(LABK[g.k]&&LABK[g.k][c])||LAB[c][1];const bad=kind==='kỵ'?ok:!ok;return `<li><b style="color:${bad?'var(--seal)':'var(--loc)'}">${LAB[c][0]} (sách ${kind==='kỵ'?'kỵ':'ưa'})</b> — ${esc(t)}</li>`}).join('')}</ul>`;
+  h+=g.q.map(qhtml).join('')});
+ if(P[2]==='庚辰')h+=`<p class="note">Canh Thìn vừa nằm trong danh sách Nhật Đức vừa nằm trong danh sách Khôi Cương của chính sách này, trong khi mục Nhật Đức lại ghi "忌魁罡" (kỵ Khôi Cương). Sách không giải thích chỗ chồng nhau này; phần mềm hiện cả hai, không tự chọn.</p>`;
+ const nb=YH_NHAN[dm];
+ if(nb){const pos=[0,1,2,3].filter(j=>P[j][1]===nb);
+  if(pos.length){hit++;const sat=ttS(2).filter(x=>x[1]==='Thất Sát'),xs=[0,1,2,3].filter(j=>pos.some(p=>p!==j&&YH_XUNG(P[j][1],nb)));
+   h+=`<h3>Dương Nhận <span class="hz">陽刃</span> — Nhật chủ ${cv(dm)}, Nhận ở ${chv(nb)}: trụ ${pos.map(j=>PN[j]).join(', ')}</h3><ul>
+   <li><b style="color:${sat.length?'var(--loc)':'var(--seal)'}">Thất Sát (sách ưa)</b> — ${sat.length?'có ở can trụ '+sat.map(x=>PN[x[0]]).join(', ')+' — Nhận Sát đủ cả':'không có Thất Sát lộ can'}</li>
+   <li><b style="color:${xs.length?'var(--seal)':'var(--loc)'}">Xung Nhận</b> — ${xs.length?'chi Nhận bị trụ '+xs.map(j=>PN[j]).join(', ')+' xung':'không bị xung'}</li></ul>${YH_NQ.map(qhtml).join('')}`}}
+ if(!hit)h+=`<p class="muted">Lá số này không có trụ ngày Nhật Nhận / Nhật Quý / Nhật Đức / Khôi Cương, giờ Kim Thần, hay Dương Nhận trong tứ trụ.</p>`;
+ h+=`<p class="note">Hình (三刑: Dần Tỵ Thân, Sửu Tuất Mùi, Tý Mão, Thìn Ngọ Dậu Hợi tự hình) và lục hợp, tam hợp dùng bảng thông dụng; "Tài", "Quan" chỉ xét can lộ ở ba trụ kia, chưa xét tàng can và vận. Riêng Nhật Quý, sách còn chia quý ngày, quý đêm theo giờ sinh; phần mềm chưa xét điều này.</p>
+ <p class="src">Nguồn: <a href="${YH_URL}" target="_blank" rel="noopener">Wikisource, 淵海子平</a> (Wikisource ghi 楊淙, đời Minh), các mục 論日刃, 論日貴, 論日德, 論魁罡, 論金神, 論陽刃. Wikisource ghi bản này chưa hoàn chỉnh, nguồn chép chưa rõ.</p>`;
+ return h}catch(e){return `<p class="err">Lỗi phần Uyên Hải Tử Bình: ${esc(e.message)}</p>`}}
 // ===== Toàn Thư: các quyết theo cung Mệnh (《紫微斗數全書》 quyển 1 và 3, đối chiếu Wikisource) =====
 const QM_HG={ // 十二宮諸星得地合格訣: [nguyên văn, dịch, sao tọa, sao chiếu]
  '子':['子宮貪狼殺陰星，機梁相拱福興隆，庚辛乙癸生人美，一生富貴足豐榮。','Mệnh ở Tý có Tham Lang, Thất Sát, Thái Âm; Thiên Cơ, Thiên Lương, Thiên Tướng chầu về thì phúc thịnh. Người can Canh, Tân, Ất, Quý thì đẹp, một đời phú quý sung túc.',['贪狼','七杀','太阴'],['天机','天梁','天相']],
@@ -4177,7 +4252,7 @@ function renderTab(H){
  $('#tabs').innerHTML=`<div class="tabgrp"><span>Xem lá số</span>${T.filter(x=>G1.includes(x[0])).sort((a,b)=>G1.indexOf(a[0])-G1.indexOf(b[0])).map(bt).join('')}</div><div class="tabgrp"><span>Nghiên cứu</span>${T.filter(x=>!G1.includes(x[0])).map(bt).join('')}</div>`;
  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderTab(horo())});
  const z=S.zh,v=S.vi,M=S.menh;let h='';
- if(tab==='bt')h=tbHtml()+btHtml()+bt3Html()+bt2Html();
+ if(tab==='bt')h=tbHtml()+btHtml()+bt3Html()+bt2Html()+bt4Html();
  if(tab==='cd')h=cdHtml(H);
  if(tab==='qm')h=qmHtml(H).replace('<h3>Luận người nhập cách',mgHtml()+'<h3>Luận người nhập cách').replace('<details><summary>Các luận chung khác trong quyển 3',skHtml()+'<details><summary>Các luận chung khác trong quyển 3');
  if(tab==='np')h=renderNP(H);
@@ -4269,7 +4344,8 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
-  <p><b>Bản v60 (Hành của sao theo quy ước):</b> Màu ngũ hành của sao trên lá số và trong các bảng nay theo quy ước đang chọn: mặc định theo 《紫微斗數全書》 (Thiên Lương hành Thổ, Tả Phù Hữu Bật hành Thổ, Thiên Thương Thiên Sứ hành Thủy); chọn quy ước Việt Nam (Tân Biên) thì theo sách Việt (Thiên Lương Mộc, Hữu Bật Thủy).</p>
+  <p><b>Bản v61 (Uyên Hải Tử Bình)</b>: tab Bát tự thêm các cách theo trụ ngày/giờ của 《淵海子平》 — Nhật Nhận, Nhật Quý, Nhật Đức, Khôi Cương, Kim Thần, Dương Nhận; đánh dấu điều sách ưa/kỵ (xung, hình, hợp, Tài, Quan Sát, Hỏa chế…). 19 câu nguyên văn đối chiếu khớp Wikisource.</p>
+<p><b>Bản v60 (Hành của sao theo quy ước):</b> Màu ngũ hành của sao trên lá số và trong các bảng nay theo quy ước đang chọn: mặc định theo 《紫微斗數全書》 (Thiên Lương hành Thổ, Tả Phù Hữu Bật hành Thổ, Thiên Thương Thiên Sứ hành Thủy); chọn quy ước Việt Nam (Tân Biên) thì theo sách Việt (Thiên Lương Mộc, Hữu Bật Thủy).</p>
   <p><b>Bản v59 (bản Nam Dương Đường 7 quyển):</b> Thêm từ 《新鍥希夷陳先生紫微斗數全書》 bản Nam Dương Đường (識典古籍), phần không có trong bản Wikisource: <b>cường cung / nhược cung</b> theo nam nữ, và <b>sinh khắc giữa chính tinh với cung</b> (論星辰生克制化) cho cả 12 cung. Bản này cũng xác nhận Giải Thần an theo năm (從戌上起子，逆數至當生年太歲), khớp với sửa đổi ở v53.</p>
   <p><b>Bản v58 (Can năm × sao tọa Mệnh):</b> Tab Toàn Thư theo Mệnh thêm bảng từ 《紫微斗數全書》卷二「一命宮」: với chính tinh và Xương Khúc tọa Mệnh ở từng cung, sách nêu người can năm nào được tài quan cách, quý cách, phúc dày hay không bền, khốn, hối lận; phần mềm đối chiếu can năm sinh của lá số (91 câu, nguyên văn Wikisource).</p>
   <p><b>Bản v57 (Toàn Thư quyển 2 cho 11 cung):</b> Trong tab <b>Luận 12 cung</b>, mỗi cung (trừ Mệnh, vốn đã có) thêm mục <b>Toàn Thư quyển 2</b>: nguyên văn 《紫微斗數全書》卷二 về từng sao tại cung Huynh Đệ, Phu Thê, Tử Nữ, Tài Bạch, Tật Ách, Thiên Di, Nô Bộc, Quan Lộc, Điền Trạch, Phúc Đức, Phụ Mẫu (khoảng 260 câu, lấy thẳng từ Wikisource) kèm bản dịch; cung vô chính diệu mượn chính tinh đối cung. Quan Lộc kèm năm bài định công khanh, lưỡng phủ, văn quan, võ quan, tào lại.</p>
