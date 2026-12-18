@@ -1884,6 +1884,9 @@ const HANH={};[['tho','紫微 天府 禄存 左辅 天巫 天福 天贵 封诰 �
  ['moc','天机 天梁 解神 恩光 八座 将军 龙德 丧门 天官 月德 唐符 年解'],['hoa','太阳 廉贞 天魁 天钺 天马 火星 铃星 地空 地劫 天刑 天官 天空 劫杀 天德 月德 力士 小耗 大耗 飞廉 喜神 伏兵 官府 岁建 太岁 晦气 官符 岁破 吊客 少阳 天喜 天厨 蜚廉 咸池'],
  ['kim','武曲 七杀 文昌 擎羊 陀罗 天哭 奏书 白虎 华盖 贯索 小耗 天使 病符 少阴 青龙'],['thuy','天同 太阴 贪狼 巨门 天相 破军 文曲 右弼 天姚 红鸾 天喜 天虚 龙池 三台 天巫 博士 青龙 天月 阴煞 咸池 龙德']].forEach(([k,l])=>l.split(' ').forEach(n=>{if(!HANH[n])HANH[n]=k}));
 Object.assign(HANH,{'恩光':'moc','八座':'moc','天喜':'thuy','咸池':'thuy','天德':'hoa','月德':'hoa','华盖':'kim','三台':'thuy','天月':'thuy','龙德':'thuy','病符':'tho','小耗':'hoa','青龙':'thuy'});
+// Hành theo 《紫微斗數全書》 (bản Nam Dương Đường, quyển 3): Thiên Lương Thổ, Tả Hữu đều Thổ, Thiên Thương Thiên Sứ Thủy. Dùng khi không chọn quy ước Việt Nam.
+const HANH_CN={'天梁':'tho','右弼':'tho','天伤':'thuy','天使':'thuy'};
+const hanhOf=n=>(S&&S.o&&S.o.cv==='vn'?null:HANH_CN[n])||HANH[n];
 const XAU=new Set('擎羊 陀罗 火星 铃星 地空 地劫 天刑 天姚 天哭 天虚 孤辰 寡宿 劫杀 破碎 大耗 小耗 丧门 白虎 吊客 官符 天伤 天使 天空 蜚廉 阴煞 病符 伏兵 官府 晦气 岁破 贯索 飞廉 咸池'.split(' '));
 const STAB={甲:'G',乙:'Ấ',丙:'B',丁:'Đ',戊:'M',己:'K',庚:'C',辛:'T',壬:'N',癸:'Q'};
 const NAPAM=['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phú Đăng Hỏa','Thiên Hà Thủy','Đại Trạch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
@@ -1914,7 +1917,7 @@ function render(){
   const dn=H?`ĐH ${esc(V(H.z.decadal.palaceNames[i]))} · LN ${esc(V(H.z.yearly.palaceNames[i]))}`:'';
   lh+=`<div class="lc${i===sel?' sel':''}" data-i="${i}" tabindex="0" role="button" style="order:${(S.menh-i+12)%12}"><div class="lh"><b${i===S.menh?' style="color:var(--seal)"':''}>${esc(q.name)}${p.isBodyPalace?' · Thân':''}</b><span><span class="hz">${p.heavenlyStem}${p.earthlyBranch}</span> · ${p.decadal.range[0]}–${p.decadal.range[1]} tuổi</span></div><div class="maj">${maj}</div><div class="mins">${mins}</div><div class="adjs">${esc(adj)}</div>${fl?`<div class="flow">${esc(fl)}</div>`:''}<div class="tags" style="margin-top:4px">${tags.join('')}${fxOf(i)}</div></div>`;
   // ---- ô kiểu Việt
-  const it=(nm,zn,br,cls)=>`<div class="${cls||''} k-${HANH[zn]||'thuy'}">${esc(nm)}${br?`(${BRV[br]||''})`:''}</div>`;
+  const it=(nm,zn,br,cls)=>`<div class="${cls||''} k-${hanhOf(zn)||'thuy'}">${esc(nm)}${br?`(${BRV[br]||''})`:''}</div>`;
   const L1=[],R1=[];
   p.minorStars.forEach((s,j)=>{const x=it(q.minorStars[j].name,s.name,s.brightness||s.br2,'h0');(XAU.has(s.name)?R1:L1).push(x)});
   [...p.majorStars,...p.minorStars].forEach(s=>{if(s.mutagen){const k=MUT.indexOf(s.mutagen);(k===3?R1:L1).push(`<div class="h0" style="color:var(--${MC[k]})">Hoá ${HK[k]}</div>`)}
@@ -1937,14 +1940,14 @@ function render(){
    if(br===lhB)R1.push('<div class="t3 k-thuy" title="'+(S.o.cv==='vn'?'Lưu Hà theo bảng Tân Biên: Giáp Dậu, Ất Tuất, Bính Mùi, Đinh Thìn, Mậu Tỵ, Kỷ Ngọ, Canh Thân, Tân Mão, Nhâm Hợi, Quý Dần':'Lưu Hà theo bài 流霞 sách Trung Hoa: Đinh Thân, Canh Mão, Tân Thìn (khác Tân Biên)')+'">Lưu Hà</div>');
    if(br===4)R1.push('<div class="t3 k-kim" title="Thiên La cố định tại cung Thìn (Nam phái Việt Nam)">Thiên La</div>');
    if(br===10)R1.push('<div class="t3 k-kim" title="Địa Võng cố định tại cung Tuất (Nam phái Việt Nam)">Địa Võng</div>');}
-  if(H){const fz=H.z.yearly.stars[i],fv=H.v.yearly.stars[i];fz.forEach((s,j)=>{const nm=fv[j].name.replace(/^Lưu /,'L.').replace(/^Vận /,'Đ.').replace(/^Giải Thần$/,'L.Giải Thần');(/[羊陀]/.test(s.name)?R1:L1).push(`<div class="fl k-${HANH[{'禄':'禄存','马':'天马','昌':'文昌','曲':'文曲','魁':'天魁','钺':'天钺','羊':'擎羊','陀':'陀罗','鸾':'红鸾','喜':'天喜'}[s.name.slice(-1)]]||'thuy'}">${esc(nm)}</div>`)});
+  if(H){const fz=H.z.yearly.stars[i],fv=H.v.yearly.stars[i];fz.forEach((s,j)=>{const nm=fv[j].name.replace(/^Lưu /,'L.').replace(/^Vận /,'Đ.').replace(/^Giải Thần$/,'L.Giải Thần');(/[羊陀]/.test(s.name)?R1:L1).push(`<div class="fl k-${hanhOf({'禄':'禄存','马':'天马','昌':'文昌','曲':'文曲','魁':'天魁','钺':'天钺','羊':'擎羊','陀':'陀罗','鸾':'红鸾','喜':'天喜'}[s.name.slice(-1)])||'thuy'}">${esc(nm)}</div>`)});
    const yBr=CHI.indexOf(H.z.yearly.earthlyBranch),yDqB=((yBr-(S.lunar.month-1)+S.hIdx)%12+12)%12;
    if(brI(i)===(6-yBr+12)%12)R1.push('<div class="fl k-kim" title="Lưu Thiên Khốc của năm xem (từ Ngọ đi nghịch theo chi năm — Nam phái Việt Nam)">L.Thiên Khốc</div>');
    if(brI(i)===(6+yBr)%12)R1.push('<div class="fl k-thuy" title="Lưu Thiên Hư của năm xem (từ Ngọ đi thuận theo chi năm — Nam phái Việt Nam)">L.Thiên Hư</div>');
    if(brI(i)===yDqB)R1.push('<div class="fl k-hoa" title="Lưu Đẩu Quân của năm xem (từ Thái Tuế năm xem nghịch tháng sinh thuận giờ sinh — mốc Tháng Giêng phép Đẩu Quân)">L.Đẩu Quân</div>');
    if(tamSatB(yBr).includes(brI(i)))R1.push('<div class="fl k-kim" title="Phi Thiên Tam Sát của năm xem (Tấu Thư, Tướng Quân, Trực Phù) — Toàn Thư 安飛天三殺訣, sao tham khảo">L.Tam Sát</div>');
-    const yd=H.z.yearly.yearlyDecStar;if(yd&&yd.suiqian12[i]){const zn=yd.suiqian12[i],sNm=sqVNMode?(SQ_VN[zn]||SQV[zn]||V(zn)):(SQV[zn]||V(zn)),isBad=sqVNMode?SQ_VN_XAU.has(zn):XAU.has(zn);(isBad?R1:L1).push(`<div class="fl k-${HANH[zn]||'thuy'}">L.${esc(sNm)}</div>`)}}
-  const majV=p.majorStars.map((s,j)=>`<div class="s k-${HANH[s.name]||'thuy'}">${esc(q.majorStars[j].name)}${s.brightness?`(${BRV[s.brightness]})`:''}</div>`).join('')||'<div class="vcd">Vô chính diệu</div>';
+    const yd=H.z.yearly.yearlyDecStar;if(yd&&yd.suiqian12[i]){const zn=yd.suiqian12[i],sNm=sqVNMode?(SQ_VN[zn]||SQV[zn]||V(zn)):(SQV[zn]||V(zn)),isBad=sqVNMode?SQ_VN_XAU.has(zn):XAU.has(zn);(isBad?R1:L1).push(`<div class="fl k-${hanhOf(zn)||'thuy'}">L.${esc(sNm)}</div>`)}}
+  const majV=p.majorStars.map((s,j)=>`<div class="s k-${hanhOf(s.name)||'thuy'}">${esc(q.majorStars[j].name)}${s.brightness?`(${BRV[s.brightness]})`:''}</div>`).join('')||'<div class="vcd">Vô chính diệu</div>';
   const tg=[];if(H){if(H.z.decadal.index===i)tg.push('<i>Đại hạn</i>');if(H.z.yearly.index===i)tg.push('<i>Lưu niên</i>');if(H.z.age.index===i)tg.push('<i>Tiểu hạn</i>')}
   const th=TI==null?'':`Tháng ${((i-TI+12)%12)+1}`;
   h+=`<div class="cell${i===sel?' sel':tp.includes(i)?' tp':''}" style="grid-row:${r};grid-column:${c}" data-i="${i}" tabindex="0" role="button" aria-label="Cung ${esc(q.name)}">
@@ -3369,7 +3372,7 @@ function renderNP(H){
  // Ngũ hành chính tinh thủ Mệnh (hoặc mượn đối cung)
  const mSrc=z.palaces[M].majorStars.length?M:(M+6)%12;
  const starRels=z.palaces[mSrc].majorStars.map(s=>{
-  const sh=NP_HANH_VI[HANH[s.name]];
+  const sh=NP_HANH_VI[hanhOf(s.name)];
   const r=npRel5(sh,meH,V(s.name),'Bản Mệnh');
   return `<li><b>${esc(V(s.name))}</b> (${sh||'—'})${mSrc!==M?' <span class="muted">(mượn đối cung)</span>':''}: <b style="color:var(${r.k==='cat'?'--loc':r.k==='hung'?'--seal':'--plum'})">${r.lb}</b> — ${esc(r.t)}</li>`;
  }).join('');
@@ -4266,6 +4269,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v60 (Hành của sao theo quy ước):</b> Màu ngũ hành của sao trên lá số và trong các bảng nay theo quy ước đang chọn: mặc định theo 《紫微斗數全書》 (Thiên Lương hành Thổ, Tả Phù Hữu Bật hành Thổ, Thiên Thương Thiên Sứ hành Thủy); chọn quy ước Việt Nam (Tân Biên) thì theo sách Việt (Thiên Lương Mộc, Hữu Bật Thủy).</p>
   <p><b>Bản v59 (bản Nam Dương Đường 7 quyển):</b> Thêm từ 《新鍥希夷陳先生紫微斗數全書》 bản Nam Dương Đường (識典古籍), phần không có trong bản Wikisource: <b>cường cung / nhược cung</b> theo nam nữ, và <b>sinh khắc giữa chính tinh với cung</b> (論星辰生克制化) cho cả 12 cung. Bản này cũng xác nhận Giải Thần an theo năm (從戌上起子，逆數至當生年太歲), khớp với sửa đổi ở v53.</p>
   <p><b>Bản v58 (Can năm × sao tọa Mệnh):</b> Tab Toàn Thư theo Mệnh thêm bảng từ 《紫微斗數全書》卷二「一命宮」: với chính tinh và Xương Khúc tọa Mệnh ở từng cung, sách nêu người can năm nào được tài quan cách, quý cách, phúc dày hay không bền, khốn, hối lận; phần mềm đối chiếu can năm sinh của lá số (91 câu, nguyên văn Wikisource).</p>
   <p><b>Bản v57 (Toàn Thư quyển 2 cho 11 cung):</b> Trong tab <b>Luận 12 cung</b>, mỗi cung (trừ Mệnh, vốn đã có) thêm mục <b>Toàn Thư quyển 2</b>: nguyên văn 《紫微斗數全書》卷二 về từng sao tại cung Huynh Đệ, Phu Thê, Tử Nữ, Tài Bạch, Tật Ách, Thiên Di, Nô Bộc, Quan Lộc, Điền Trạch, Phúc Đức, Phụ Mẫu (khoảng 260 câu, lấy thẳng từ Wikisource) kèm bản dịch; cung vô chính diệu mượn chính tinh đối cung. Quan Lộc kèm năm bài định công khanh, lưỡng phủ, văn quan, võ quan, tào lại.</p>
