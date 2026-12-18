@@ -3991,13 +3991,57 @@ function bt2Html(){try{const B=S.bz;if(!B)return '';
  <details><summary>Nguyên văn bốn phép thủ dụng thần</summary>${hhSec(/^3\.1\./)}${hhSec(/^3\.2\./)}</details><details><summary>Thứ tự xét đề xuất (bản quy chuẩn, có tham số quy ước)</summary>${hhSec(/^3\.3\./)}</details>
  <p class="note">Nguồn và đối chiếu: 《窮通寶鑑》 đối chiếu Wikisource, 970/1033 đoạn khớp, phần lệch là dị thể chữ. Đoạn trích 《滴天髓》, 《滴天髓闡微》, 《三命通會》 đối chiếu Wikisource, khớp. Đoạn trích 《子平真詮》 và bình chú Từ Lạc Ngô chưa đối chiếu trực tiếp được (ctext.org không cho truy cập từ nơi kiểm); đã soát chương Luận dụng thần với một bản khác, khớp.</p>`;
  return h}catch(e){return `<p class="err">Lỗi phần Bát tự nâng cao: ${esc(e.message)}</p>`}}
+// ===== Bát tự: Đại vận (大運) theo 《三命通會》卷二「論大運」 =====
+function sunLon(jd){const T=(jd-2451545)/36525,L0=280.46646+36000.76983*T+.0003032*T*T,M=(357.52911+35999.05029*T-.0001537*T*T)*Math.PI/180;
+ const C=(1.914602-.004817*T-.000014*T*T)*Math.sin(M)+(.019993-.000101*T)*Math.sin(2*M)+.000289*Math.sin(3*M),om=(125.04-1934.136*T)*Math.PI/180;
+ return(((L0+C-.00569-.00478*Math.sin(om))%360)+360)%360}
+const JIE=[[315,'Lập Xuân','立春'],[345,'Kinh Trập','驚蟄'],[15,'Thanh Minh','清明'],[45,'Lập Hạ','立夏'],[75,'Mang Chủng','芒種'],[105,'Tiểu Thử','小暑'],[135,'Lập Thu','立秋'],[165,'Bạch Lộ','白露'],[195,'Hàn Lộ','寒露'],[225,'Lập Đông','立冬'],[255,'Đại Tuyết','大雪'],[285,'Tiểu Hàn','小寒']];
+function jieNear(jd,fwd){const l=sunLon(jd);let best=null;
+ JIE.forEach(j=>{let d=fwd?((j[0]-l)%360+360)%360:((l-j[0])%360+360)%360;if(d<1e-6)d=fwd?360:0;if(!best||d<best.d)best={d,j}});
+ let t=jd+(fwd?1:-1)*best.d*365.2422/360;
+ for(let k=0;k<8;k++){let e=((best.j[0]-sunLon(t))%360+540)%360-180;t+=e*365.2422/360}
+ return {jd:t,j:best.j}}
+const jdOf=(y,m,d,h,mi,tz)=>Date.UTC(y,m-1,d,h-tz,mi)/864e5+2440587.5;
+const fromJd=(jd,tz)=>new Date((jd-2440587.5)*864e5+tz*36e5);
+const TS12=['Trường Sinh','Mộc Dục','Quan Đới','Lâm Quan','Đế Vượng','Suy','Bệnh','Tử','Mộ','Tuyệt','Thai','Dưỡng'];
+const TS_START={'甲':'亥','丙':'寅','戊':'寅','庚':'巳','壬':'申','乙':'午','丁':'酉','己':'酉','辛':'子','癸':'卯'};
+const ts12=(dm,b)=>{const s=CHI.indexOf(TS_START[dm]),x=CHI.indexOf(b);return TS12[yang(dm)?((x-s)%12+12)%12:((s-x)%12+12)%12]};
+const TS_Q={'Trường Sinh':'「長生主有創建作新之事」 Trường Sinh: có việc gây dựng, làm mới.','Lâm Quan':'「到臨官、帝旺，主興盛快樂，發福進財，生子骨肉之慶」 Lâm Quan, Đế Vượng: hưng thịnh, phát phúc, tiến tài, có hỷ sự con cái, ruột thịt.','Đế Vượng':'(như Lâm Quan)','Suy':'「到衰病之鄉，多退敗、破財、疾病等事」 Suy, Bệnh: hay thoái bại, hao tài, bệnh tật.','Bệnh':'(như Suy)','Tử':'「到死絕鄉，主骨肉死喪，自身衰禍鈍悶，百事蹇塞」 Tử, Tuyệt: tang chế ruột thịt, bản thân suy, trăm việc trắc trở.','Tuyệt':'(như Tử)','Mộc Dục':'「到敗運，主落魄懶惰，酒色昏迷」 Mộc Dục (bại địa): sa sút, lười nhác, mê tửu sắc.','Thai':'「到胎庫成形、冠帶之鄉，百事得中，安康平易」 Thai, Mộ, Dưỡng, Quan Đới: trăm việc vừa phải, yên ổn bình dị.','Mộ':'(như Thai)','Dưỡng':'(như Thai)','Quan Đới':'(như Thai)'};
+function bt3Html(){try{const B=S.bz;if(!B)return '';
+ const r0=adjClock(S.o),oo=r0?r0.o:S.o,tz=S.o.cal==='cn'?8:7;
+ let y,m,d;if(oo.dt==='solar')[y,m,d]=oo.sd.split('-').map(Number);else{const s=LUNAR.lunar2solar(oo.ld,oo.lm,oo.ly,oo.leap,tz);y=s.year;m=s.month;d=s.day}
+ const [hh,mi]=oo.tm.split(':').map(Number),jd0=jdOf(y,m,d,hh,mi,tz);
+ const ys=B.y[0],nam=S.o.g==='男',thuan=(yang(ys)&&nam)||(!yang(ys)&&!nam);
+ const J=jieNear(jd0,thuan),D=Math.abs(J.jd-jd0);
+ const totM=D*4,ny=Math.floor(totM/12),nm=Math.floor(totM%12),nd=Math.round((totM-Math.floor(totM))*30);
+ const bd=new Date(y,m-1,d),kv=new Date(y+ny,m-1+nm,d+nd),jdt=fromJd(J.jd,tz),dm=B.d[0];
+ const GZ=[];for(let i=0;i<60;i++)GZ.push(CAN[i%10]+CHI[i%12]);
+ const mi0=GZ.indexOf(B.m[0]+B.m[1]),now=new Date();
+ const rows=[];for(let k=1;k<=9;k++){const g=GZ[((mi0+(thuan?k:-k))%60+60)%60],c=g[0],b=g[1],st=new Date(kv.getFullYear()+10*(k-1),kv.getMonth(),kv.getDate()),en=new Date(kv.getFullYear()+10*k,kv.getMonth(),kv.getDate());
+  const cur=now>=st&&now<en,ag=kv.getFullYear()-y+1+10*(k-1);
+  rows.push(`<tr${cur?' style="background:var(--plum2)"':''}><td>${k}</td><td><span class="hz">${g}</span> ${cv(c)} ${chv(b)}</td><td>${ag}–${ag+9}${cur?' <span class="tag seal">đang hành</span>':''}</td><td>${st.getFullYear()}–${en.getFullYear()-1}</td><td>${thapThan(dm,c)}</td><td>${thapThan(dm,TANG[b][0])}</td><td>${ts12(dm,b)}</td></tr>`)}
+ const curY=now.getFullYear(),ln=[];for(let yy=curY-1;yy<=curY+3;yy++){const c=CAN[((yy-4)%10+10)%10],b=CHI[((yy-4)%12+12)%12];ln.push(`<tr${yy===curY?' style="background:var(--plum2)"':''}><td>${yy}</td><td><span class="hz">${c}${b}</span> ${cv(c)} ${chv(b)}</td><td>${thapThan(dm,c)}</td><td>${thapThan(dm,TANG[b][0])}</td><td>${ts12(dm,b)}</td></tr>`)}
+ return `<h2>Đại vận Bát tự (大運)</h2>
+ <p>Năm can <b>${cv(ys)}</b> (${yang(ys)?'dương':'âm'}), ${nam?'nam':'nữ'} → <b>${thuan?'thuận hành':'nghịch hành'}</b>. ${thuan?'Tính tới':'Tính lùi về'} tiết <b>${J.j[1]} <span class="hz">${J.j[2]}</span></b> lúc ${pad(jdt.getUTCHours())}:${pad(jdt.getUTCMinutes())} ngày ${pad(jdt.getUTCDate())}/${pad(jdt.getUTCMonth()+1)}/${jdt.getUTCFullYear()} (UTC+${tz}), cách giờ sinh <b>${D.toFixed(2)} ngày</b>.</p>
+ <p>Quy đổi 3 ngày = 1 năm (1 ngày = 4 tháng, 1 canh giờ = 10 ngày): khởi vận sau <b>${ny} năm ${nm} tháng ${nd} ngày</b>, tức khoảng <b>${pad(kv.getDate())}/${pad(kv.getMonth()+1)}/${kv.getFullYear()}</b>. Đại vận đầu tiên lấy từ trụ tháng <span class="hz">${B.m[0]}${B.m[1]}</span> đi ${thuan?'tới':'lùi'} một ngôi.</p>
+ <div class="scroll"><table><tr><th>#</th><th>Đại vận</th><th>Tuổi mụ</th><th>Năm</th><th>Can (thập thần)</th><th>Chi (bản khí)</th><th>Trường sinh của Nhật chủ</th></tr>${rows.join('')}</table></div>
+ <p class="note">Tuổi mụ tính tròn theo năm khởi vận; năm đổi vận lấy theo ngày khởi vận, chưa xét lối "giao vận" theo tiết. Tiết khí tính theo kinh độ Mặt Trời (sai số cỡ vài phút). Phần mềm dùng giờ chuẩn UTC+${tz}${S.o.tst?', không dùng giờ Mặt Trời thực,':''} để đo khoảng cách tới tiết.</p>
+ <h3>Lưu niên quanh năm nay</h3><div class="scroll"><table><tr><th>Năm</th><th>Can chi</th><th>Can</th><th>Chi (bản khí)</th><th>Trường sinh</th></tr>${ln.join('')}</table></div>
+ <p class="note">Can chi lưu niên đổi tại Lập Xuân (khoảng 4/2), không phải mùng 1 Tết.</p>
+ <details><summary>Nguyên văn 《三命通會》卷二「論大運」</summary>
+ <div class="cvq"><span class="hz">「陽男陰女，大運以生日後未來節氣日時為數，順而行之；陰男陽女，大運以生日前過去節氣日時為數，逆而行之。」</span><span class="vi">Dương nam, âm nữ: lấy ngày giờ từ lúc sinh tới tiết sắp tới mà tính, đi thuận; âm nam, dương nữ: lấy ngày giờ từ tiết đã qua tới lúc sinh mà tính, đi nghịch.</span></div>
+ <div class="cvq"><span class="hz">「古人以大運則一辰十歲，折除以三日為年者何？……總十年之運氣，凡三日有三十六時，乃見三百六十日為一歲之數」</span><span class="vi">Mỗi đại vận một ngôi là 10 năm; quy đổi 3 ngày thành 1 năm.</span></div>
+ <div class="cvq"><span class="hz">「凡行運，在干兼用地支之神，在支則棄天干之物。蓋大運重地支」</span><span class="vi">Xét vận thì can phải xét kèm chi; đại vận trọng địa chi.</span></div>
+ ${[...new Set(Object.values(TS_Q).filter(x=>x[0]==='「'))].map(x=>`<div class="cvq"><span class="vi">${esc(x)}</span></div>`).join('')}
+ <p class="src">Nguồn: <a href="https://zh.wikisource.org/wiki/%E4%B8%89%E5%91%BD%E9%80%9A%E6%9C%83/%E5%8D%B7%E4%BA%8C" target="_blank" rel="noopener">Wikisource, 三命通會 卷二</a>. Bảng trường sinh: dương can thuận, âm can nghịch (âm can trường sinh có thuyết không dùng).</p></details>`;
+ }catch(e){return `<p class="err">Lỗi phần Đại vận: ${esc(e.message)}</p>`}}
 function renderTab(H){
  const T=[['cd','Luận theo chủ đề'],['tl','Tổng luận'],['bt','Thiên bàn · Bát tự'],['np','Nam phái chuyên sâu'],['hl','Hợp lá số'],['cc','Cách cục'],['ph','Phi hóa'],['vh','Vận hạn'],['l12','Luận 12 cung'],['pt','Phi tinh chuyên sâu'],['db','Kiểm định giờ sinh'],['dt','Đạo Tạng 1607'],['sn','Sổ nghiệm'],['dv','Độ vững'],['tc','Tra cứu sao'],['nc','Sổ chung nhóm'],['gy','Góp ý dùng thử'],['ls','Lá số đã lưu'],['ng','Phương pháp & nguồn']];
  const G1=['cd','tl','bt','np','hl','l12','cc','ph','vh','db','sn','nc','ls','gy'],bt=([k,t])=>`<button role="tab" aria-selected="${k===tab}" data-t="${k}">${t}</button>`;
  $('#tabs').innerHTML=`<div class="tabgrp"><span>Xem lá số</span>${T.filter(x=>G1.includes(x[0])).sort((a,b)=>G1.indexOf(a[0])-G1.indexOf(b[0])).map(bt).join('')}</div><div class="tabgrp"><span>Nghiên cứu</span>${T.filter(x=>!G1.includes(x[0])).map(bt).join('')}</div>`;
  $('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderTab(horo())});
  const z=S.zh,v=S.vi,M=S.menh;let h='';
- if(tab==='bt')h=tbHtml()+btHtml()+bt2Html();
+ if(tab==='bt')h=tbHtml()+btHtml()+bt3Html()+bt2Html();
  if(tab==='cd')h=cdHtml(H);
  if(tab==='np')h=renderNP(H);
  if(tab==='hl')h=renderHL();
@@ -4087,6 +4131,7 @@ function renderTab(H){
   <p><b>Kiểm chứng bản khắc gốc (Tứ Hóa can Canh):</b> Bản Toàn Thư cổ nhất còn lại có ảnh scan công khai là bản khắc gỗ đời Minh 《新鋟希夷陳先生紫微斗數全書》 (7 quyển, Phan Hi Doãn bổ đính, lưu tại Quốc lập Công văn Thư quán Nhật Bản, mã 子060-0001; danh mục chỉ ghi "khắc đời Minh", không ghi tên nhà khắc). Trên ảnh scan trang 〈安祿權科忌四星變化訣〉 (quyển 3) khắc rõ "庚日武同相為首"; và lá số minh họa 〈百里奚命〉 (sinh năm Canh Tuất, quyển 6) đánh dấu Thái Dương 祿, Vũ Khúc 權, Thiên Tướng 忌 — tức bài ca và lá số cổ trong bản Minh <b>thống nhất</b> với phương án Canh: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thiên Tướng Kỵ. Các dạng "陰同" (bản 4 quyển, Wikisource) và "同陰" (bản Văn Quang Đường) là dị bản đời sau. Chọn phái "Toàn Thư bản Minh" để dùng phương án này.</p>
   <p><b>Bản có niên đại sớm nhất (1581):</b> 《新刻纂集紫微斗數捷覽》 khắc năm Vạn Lịch thứ 9 (Kim Lăng, Vương Lạc Xuyên; bản duy nhất ở Bảo tàng tỉnh An Huy) chép bài 〈安祿權科忌四化訣〉: "戊貪月弼機 · 庚日武陰同 · 壬梁紫左武" — trùng với phái mặc định (Mậu Hữu Bật khoa, Canh Thái Âm khoa · Thiên Đồng kỵ, Nhâm Tả Phù khoa). Nghĩa là: bản có năm khắc rõ sớm nhất ủng hộ phương án mặc định, còn bản Toàn Thư đời Minh (không ghi năm) dùng "同相". Chưa có ảnh scan công khai của bản 1581; nguyên văn trên lấy từ bản điểm hiệu của Tâm Nhất Đường — mức tin cậy thấp hơn ảnh khắc gốc. Vì hai bản đời Minh mâu thuẫn nhau, công cụ giữ phương án 1581 làm mặc định và luôn cho xem mục "Độ vững".</p>
   ${cvAudit()}
+  <p><b>Bản v54 (Đại vận Bát tự):</b> Thêm bảng <b>Đại vận 大運</b> trong tab Thiên bàn · Bát tự theo 《三命通會》卷二「論大運」: dương nam âm nữ thuận, âm nam dương nữ nghịch; đo khoảng cách từ giờ sinh tới tiết (tiết khí tính theo kinh độ Mặt Trời); quy đổi 3 ngày = 1 năm; mỗi vận ghi thập thần của can, của bản khí chi và trường sinh của Nhật chủ; kèm bảng lưu niên quanh năm nay.</p>
   <p><b>Bản v53 (Soát nguồn v45–v49):</b> Đã đối chiếu các câu phú trích dẫn với Toàn Thư quyển 1–3 trên Wikisource, khớp. Gắn nhãn <b>quy ước phần mềm</b> cho các điểm số tự đặt (12 tháng lưu nguyệt, chỉ số kháng tai ách, định hướng nghề, tam giác vàng, tứ cung tài khố); đổi tên "Tam Bàn (Thiên · Địa · Nhân bàn)" thành <b>Chồng ba tầng Bản mệnh – Đại hạn – Lưu niên</b>, vì trong Đẩu Số tên Thiên/Địa/Nhân bàn dùng cho việc khác; bỏ chữ "Mật quyết" ở mục Đối tinh; ghi Lục Tuyến là lối luận Đài Loan hiện đại; sửa <b>Giải Thần</b> theo lối Việt (đồng cung Phượng Các), sao an theo tháng của bản Trung Hoa đổi tên thành <b>Nguyệt Giải</b> và không còn tính vào bộ Tam Giải.</p>
   <p><b>Bản v49 (Lưu Đẩu Quân · Tam Giác Vàng Mệnh–Thân–Phúc &amp; Tứ Cung Tài Khố · Phép Luận Tam Bàn Vận Hạn):</b> Bổ sung sao <b>Lưu Đẩu Quân</b> (<code>L.Đẩu Quân</code> — khởi từ Thái Tuế năm xem nghịch tháng sinh thuận giờ sinh) lên khung lá số Việt Nam; thêm 2 cách Tài Khố (<b>Thực Khố phú túc</b> và <b>Không Khố lộ tài</b>) vào <code>GE</code> (nâng tổng lên 72 cách cục); bổ sung Mục 22 (<b>Tam Giác Vàng Mệnh – Thân – Phúc Đức &amp; Tứ Cung Tài Khố Tài · Điền · Phúc · Huynh</b>) và Mục 23 (<b>Phép Luận Tam Bàn Vận Hạn 3 tầng &amp; 3 điểm cốt tử năm xem: Lưu Thái Tuế nhập 12 cung, Hạn đáo Thiên Thương–Thiên Sứ / Thiên La–Địa Võng, Lưu Đẩu Quân</b>); nâng thanh lọc chuyên đề Nam Phái lên 23 mục.</p>
   <p><b>Bản v48 (Hoàn thiện bộ sao Tân Biên: Thiên Giải – Địa Giải – Thiên Y – Lưu Niên Văn Tinh · Hệ Cứu Giải &amp; Kháng Tai Ách · Định Hướng Nghề &amp; 6 Cung Lục Thân · Đồng bộ 3D):</b> Bổ sung 4 phụ tinh kinh điển theo <i>Tử Vi Đẩu Số Tân Biên</i> lên khung lá số Việt Nam: <b>Thiên Giải</b> (từ Thân thuận tháng sinh), <b>Địa Giải</b> (từ Mùi thuận tháng sinh), <b>Thiên Y</b> (đồng cung Thiên Diêu, từ Sửu thuận tháng sinh) và <b>Lưu Niên Văn Tinh</b> (theo 10 Thiên Can năm sinh, cách Lộc Tồn thuận 3 cung); thêm cách cục <b>Tam Giải cứu ách</b> vào <code>GE</code> (nâng lên 70 cách); bổ sung Mục 20 (<b>Hệ thống Cứu Giải &amp; Chỉ số Kháng Tai Ách · Tổ hợp Y Dược – Văn Tinh</b>) và Mục 21 (<b>Định hướng Nghề nghiệp &amp; Bảng 6 Cung Lục Thân theo Nam Phái</b>); đồng bộ các phụ tinh Nam Phái mới sang HUD của <b>Thiên Bàn 3D</b> (<code>3d.html</code>).</p>
